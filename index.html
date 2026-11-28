@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sagaxa – Der Tagesfall</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3b2245">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sagaxa">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%233b2245%22/%3E%3Ccircle cx=%2227%22 cy=%2227%22 r=%2213%22 fill=%22none%22 stroke=%22%23f6eef8%22 stroke-width=%225%22/%3E%3Cpath d=%22M37 37l12 12%22 stroke=%22%23d1342f%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: knapp, augenzwinkernd, wie ein Ermittler-Notizbuch
+   IDEA: eine Fallakte – Papierkarten, Stempel, Schreibmaschine, farbige Verdächtigen-Marken
+   PICTURE: das Spiel selbst; Stempel "Gelöst/Entkommen" als Höhepunkt
+   COLOUR and TYPE: Aubergine-Akte, Papierweiß, roter Stempel; Special Elite + Source Sans 3
+   LAYOUT: eine Spalte bis 720px, feste Aktionsleiste unten, Anklage als Bottom-Sheet */
+:root{color-scheme:light dark;
+--bg:light-dark(#ece6ee,#140d18);--card:light-dark(#fffdf9,#231828);--ink:light-dark(#22152a,#efe7f2);
+--mute:light-dark(#6d5f73,#b3a4ba);--line:light-dark(#ddd3e1,#3a2c42);--plum:light-dark(#3b2245,#4a2c57);
+--red:#d1342f;--ok:light-dark(#1f7a4d,#5fd29a);--glow:light-dark(#f8eaa6,#5c4b16);--soft:light-dark(#f4eff6,#1b1220)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;padding-bottom:92px}
+header{background:radial-gradient(120% 140% at 100% 0,#5e3a6e 0,#3b2245 55%,#2a1733 100%);color:#f6eef8;padding:26px max(5vw,16px) 20px}
+.wrap{max-width:720px;margin:0 auto}
+.akte{font:400 14px "Special Elite",monospace;opacity:.8;letter-spacing:.02em}
+h1{font:400 clamp(34px,8vw,50px)/1.05 "Special Elite",monospace;margin:2px 0 0;text-wrap:balance}
+.brand{display:flex;align-items:center;gap:14px}
+.badge{flex:none;width:76px;height:76px;border-radius:20px;background:#f6eef8;color:#3b2245;display:grid;place-items:center;box-shadow:0 8px 20px -8px #0008;--eye:#f6eef8}
+.badge svg{width:64px;height:auto}
+.tag{font-size:15px;opacity:.85}
+.caseline{margin-top:14px;font-size:15px;opacity:.9}.caseline .akte{font-size:15px;opacity:1}
+.tipb{display:flex;align-items:center;gap:6px}
+.dogmini svg{width:38px;height:auto;display:block;color:var(--plum);--eye:var(--card)}
+.ida{font-style:italic;margin-top:10px!important}
+.trait{font-size:14px;color:var(--mute)}
+.box .dogmini svg{width:46px}
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;background:#ffffff14;padding:4px;border-radius:12px;width:fit-content;max-width:100%}
+.modes button{background:transparent;color:#f6eef8;border:0;min-height:40px;padding:6px 12px;border-radius:9px}
+.modes button.on{background:#f6eef8;color:#3b2245;font-weight:600}
+main{padding:18px max(5vw,16px) 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 1px 0 var(--line),0 10px 24px -18px #0006}
+h2{font:400 22px/1.2 "Special Elite",monospace;margin:0 0 10px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.head h2{margin:0}
+.count{font-size:14px;color:var(--mute);white-space:nowrap}
+.intro{position:relative;overflow:hidden}
+.intro p{margin:0 48px 0 0}
+.stamp{position:absolute;right:12px;top:12px;border:3px solid var(--red);color:var(--red);font:400 16px "Special Elite",monospace;padding:2px 10px;transform:rotate(7deg);border-radius:6px;background:var(--card)}
+.stamp.ok{border-color:var(--ok);color:var(--ok)}
+.stamp.big{font-size:26px;top:18px;right:14px}
+.lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.lists h3{font-size:13px;color:var(--mute);margin:0 0 6px;font-weight:600}
+.lists ul{margin:0;padding:0;list-style:none}.lists li{padding:3px 0;display:flex;align-items:center;gap:8px}
+.av{flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;display:inline-grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:hsl(var(--h) 45% 70%);box-shadow:0 0 0 2px var(--card),0 0 0 3px hsl(var(--h) 45% 55%)}
+.av svg{width:100%;height:100%;display:block}
+.av.lg{width:46px;height:46px}
+.ic{flex:none;width:32px;height:32px;display:inline-grid;place-items:center;border-radius:9px;background:var(--soft);vertical-align:middle}
+.ic svg{width:26px;height:26px;display:block}
+.ic.top{display:grid;margin:0 auto 3px;width:34px;height:34px}.ic.top svg{width:28px;height:28px}
+.ic.row{width:26px;height:26px;margin-right:6px}.ic.row svg{width:21px;height:21px}
+.chips .ic{background:transparent;width:26px;height:26px}
+.who{font-weight:700;color:light-dark(hsl(var(--h) 60% 32%),hsl(var(--h) 65% 72%))}
+.clist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.clist li{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:10px;background:var(--soft);cursor:pointer;transition:opacity .2s}
+.clist .no{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--mute)}
+.clist li.used{opacity:.5}.clist li.used .txt{text-decoration:line-through}
+.clist li.used .no{background:var(--ok);border-color:var(--ok);color:#fff}
+.clist li.focus{background:var(--glow);opacity:1}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.box{background:var(--soft);border-left:4px solid var(--plum);border-radius:8px;padding:12px 14px;margin-top:12px}
+.box p{margin:0 0 6px}.box p:last-child{margin:0}
+.tut{border:2px solid var(--red)}
+.tut .step{font-size:13px;color:var(--mute);font-weight:600}
+.dots{display:flex;gap:6px;margin:8px 0 10px}.dots i{width:22px;height:5px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--red)}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin:-4px 0 14px}.bar i{display:block;height:100%;background:var(--plum);transition:width .3s}
+.switch{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);cursor:pointer}
+.switch input{width:20px;height:20px;accent-color:var(--plum)}
+.grids{display:grid;gap:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:3px}
+caption{text-align:left;font-weight:600;padding-bottom:4px}
+th{font-size:13px;font-weight:600;color:var(--mute);padding:2px 6px;text-align:left;white-space:nowrap}
+th .av{width:26px;height:26px;font-size:10px;margin-right:6px;vertical-align:middle}
+thead th{text-align:center;vertical-align:bottom;white-space:normal;max-width:70px;line-height:1.15}
+.cell{width:48px;height:46px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;font-size:21px;cursor:pointer;padding:0;transition:transform .12s,background .2s}
+.cell:active{transform:scale(.9)}
+.cell.x{color:var(--red)}.cell.o{color:#fff;background:var(--ok);border-color:var(--ok);font-weight:700}
+.cell.auto{opacity:.55}
+.cell.new{box-shadow:0 0 0 3px var(--glow)}
+.cell.bad{box-shadow:0 0 0 3px var(--red);background:color-mix(in srgb,var(--red) 18%,var(--soft))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+button{font:inherit;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chips button{display:flex;align-items:center;gap:8px}
+.chips button.sel{background:var(--plum);color:#f6eef8;border-color:var(--plum)}
+.primary{background:var(--plum);color:#f6eef8;border-color:var(--plum);font-weight:600}
+.go{background:var(--red);color:#fff;border:0;font-weight:700}
+.go:disabled,button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom))}
+.dock .wrap{display:flex;gap:8px;align-items:center}
+.timer{font:400 18px "Special Elite",monospace;min-width:64px}
+.dock .go{flex:1}
+.veil{position:fixed;inset:0;background:#0008;z-index:9;display:flex;align-items:flex-end;justify-content:center}
+.veil[hidden]{display:none}
+.sheet{background:var(--card);width:100%;max-width:720px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px max(5vw,16px) calc(20px + env(safe-area-inset-bottom))}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.msg{margin-top:12px;font-weight:600;min-height:1.5em}
+.tries{letter-spacing:3px}
+.share{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:12px;font-family:ui-monospace,monospace;font-size:15px;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0;text-align:center}
+.stats b{display:block;font:400 26px/1.1 "Special Elite",monospace}.stats span{font-size:13px;color:var(--mute)}
+.cd{font-size:14px;color:var(--mute)}
+footer{text-align:center;padding:0 16px 20px}
+footer button{background:transparent;border:0;color:var(--mute);font-size:13px;text-decoration:underline}
+.log h3{font-size:16px;margin:14px 0 4px}.log ul{margin:0;padding-left:20px}
+@media(max-width:600px){.lists{grid-template-columns:1fr 1fr}.cell{width:42px;height:44px}}
+@media(prefers-reduced-motion:no-preference){
+ .stamp.anim{animation:st .45s cubic-bezier(.2,1.6,.4,1)}@keyframes st{from{transform:rotate(-25deg) scale(2.2);opacity:0}}
+ .shake{animation:sh .4s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+ .sheet{animation:up .25s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><span class="badge" id="hdrDog"></span><div><h1>Sagaxa</h1><div class="tag">Jeden Tag ein neuer Fall</div></div></div>
+  <div class="caseline"><span class="akte" id="akte"></span> · <span id="sub"></span></div>
+  <div class="modes">
+    <button id="mTut">So geht's</button><button id="mDaily">Tagesfall</button><button id="mEasy">Üben leicht</button><button id="mHard">Üben schwer</button>
+  </div>
+</div></header>
+<main><div class="wrap">
+  <section class="card tut" id="tut" hidden></section>
+  <section class="card intro" id="intro"></section>
+  <section class="card"><div class="head"><h2>Hinweise</h2><span class="count" id="cnt"></span></div>
+    <ol class="clist" id="clues"></ol>
+    <div id="hintBox"></div>
+    <p class="hint">Hinweis antippen = abhaken. Festgefahren? Spürhund Krümel (unten) erschnüffelt bis zu 2× pro Fall den nächsten Schritt.</p></section>
+  <section class="card"><div class="head"><h2>Deduktionsgitter</h2>
+    <label class="switch"><input type="checkbox" id="auto"> Auto-✕</label></div>
+    <div class="bar"><i id="prog" style="width:0"></i></div>
+    <div class="grids" id="grids"></div>
+    <p class="hint">Antippen: leer → ✕ → ✓. Mit Auto-✕ werden bei einem ✓ Zeile und Spalte automatisch ausgekreuzt.</p>
+    <div class="row" style="margin-top:12px"><button id="undo">Rückgängig</button><button id="check">Fehler prüfen</button><button id="clear">Gitter leeren</button></div>
+    <p class="hint" id="chk" aria-live="polite"></p></section>
+  <section class="card" id="result" hidden></section>
+</div></main>
+<footer><button id="ver">Sagaxa v0.2.0 · Was ist neu?</button></footer>
+<div class="dock"><div class="wrap">
+  <span class="timer" id="timer">0:00</span>
+  <button id="tip" class="tipb"><span class="dogmini" id="tipDog"></span><span id="tipTxt">Krümel</span></button>
+  <button class="go" id="openAcc">Anklage erheben</button>
+</div></div>
+<div class="veil" id="veil" hidden><div class="sheet" id="sheet"></div></div>
+<script>
+{
+const VERSION="0.2.0";const MAXTIP=2;
+const BASE="https://willybelate.github.io/Sagaxa/";
+const CHANGELOG=[
+ ["0.2.0",["Eigene Adresse: willybelate.github.io/Sagaxa","Als App auf dem Startbildschirm installierbar","Funktioniert nach dem ersten Öffnen auch offline","Herausforderungs-Links funktionieren für alle ohne Freigabe"]],
+ ["0.1.4",["Neuer Name: Sagaxa – von lateinisch sagax, „scharfsinnig“, früher auch für Spürhunde mit feiner Nase (der Name Indizia ist als EU-Marke vergeben)"]],
+ ["0.1.3",["Gezeichnete Symbole für alle Waffen und Orte – in Liste, Gitter und Anklage"]],
+ ["0.1.2",["Krümel hilft nur noch 2× pro Fall","„Fehler prüfen“ nur noch 1× pro Fall"]],
+ ["0.1.1",["Gezeichnete Porträts für alle 12 Verdächtigen statt Buchstaben"]],
+ ["0.1.0",["Neuer Name: Indizia – mit Logo und App-Symbol","Inspektorin Ida führt durch Fälle und Einführung","Spürhund Krümel ist das Maskottchen und übernimmt die Tipps","Festes Ensemble aus 12 Verdächtigen mit eigenem Charakter","Statistik startet mit der neuen Marke frisch"]],
+ ["0.0.6",["„Fehler prüfen“: zeigt falsch gesetzte Felder im Gitter (kostet 1 Tipp)"]],
+ ["0.0.5",["Jeder Fall hat jetzt eine kleine Geschichte: Anlass, Motive aller Verdächtigen und ein Geständnis am Ende","Hinweise kommen als Zeugenaussagen und Spuren"]],
+ ["0.0.4",["Herausforderungs-Link: Freunde spielen exakt deinen Fall und sehen deine Zeit","Knopf „Freund herausfordern“ im Ergebnis"]],
+ ["0.0.3",["Neues Design mit farbigen Verdächtigen-Marken","Hervorgehobene Namen, Waffen und Orte in den Hinweisen","Auto-✕ beim Setzen eines ✓ (abschaltbar)","Rückgängig-Knopf und Fortschrittsbalken","Feste Aktionsleiste mit Stoppuhr, Tipp und Anklage","Anklage als Fenster mit Wackel-Effekt bei falscher Antwort","Stempel „Gelöst/Entkommen“, Statistik, Serie und Countdown zum nächsten Fall"]],
+ ["0.0.2",["Einführung „So geht's“","Tipp-Knopf mit dem nächsten logischen Schritt"]],
+ ["0.0.1",["Erste spielbare Version: Tagesfall, Übungsfälle, Deduktionsgitter, Ergebnis zum Teilen"]]];
+const ENS=[["Gärtner Gustav","brummig, redet lieber mit Rosen als mit Menschen",140],["Köchin Klara","resolut, kennt jeden Klatsch im Haus",15],["Butler Bernd","steif, sieht alles und sagt nichts",210],["Gräfin Greta","hochnäsig, trägt ihre Juwelen sogar zum Frühstück",285],["Doktor Dietrich","zerstreut, kommt grundsätzlich zu spät",190],["Pfarrer Paul","schusselig, verlegt ständig seine Brille",45],["Zofe Zora","neugierig, lauscht gern an Türen",330],["Major Mertens","laut, erzählt alte Heldengeschichten",95],["Fräulein Frieda","gelangweilte Erbin, liebt Skandale",355],["Chauffeur Carlo","charmant, fährt immer zu schnell",25],["Malerin Mia","exzentrisch, malt nur in Lila",265],["Bankier Bodo","geizig, zählt alles doppelt",170]];
+const SUS=ENS.map(e=>e[0]),HUE=ENS.map(e=>e[2]),TRAIT=Object.fromEntries(ENS.map(e=>[e[0],e[1]]));
+const DOG=`<svg viewBox="0 0 150 60" aria-hidden="true"><path d="M34 27 Q20 12 12 19" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="28" y="20" width="66" height="20" rx="10" fill="currentColor"/><rect x="35" y="34" width="7" height="15" rx="3.5" fill="currentColor"/><rect x="46" y="34" width="7" height="13" rx="3.5" fill="currentColor"/><rect x="74" y="34" width="7" height="13" rx="3.5" fill="currentColor"/><rect x="84" y="34" width="7" height="15" rx="3.5" fill="currentColor"/><ellipse cx="97" cy="23" rx="13" ry="10" fill="currentColor"/><ellipse cx="110" cy="28" rx="10" ry="5.5" fill="currentColor"/><ellipse cx="92" cy="28" rx="4.5" ry="9" fill="currentColor" opacity=".6"/><circle cx="100" cy="20" r="1.8" fill="var(--eye,#2a1733)"/><circle cx="119" cy="27" r="2.6" fill="var(--eye,#2a1733)"/><path d="M87 29 Q90 36 95 33" fill="none" stroke="#d1342f" stroke-width="3" stroke-linecap="round"/><circle cx="134" cy="22" r="9.5" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M140 29 L147 37" stroke="#d1342f" stroke-width="5" stroke-linecap="round"/></svg>`;
+const WEA=[["Seil","das Seil"],["Kerzenständer","den Kerzenständer"],["Gift","das Gift"],["Spazierstock","den Spazierstock"],["Bratpfanne","die Bratpfanne"],["Brieföffner","den Brieföffner"],["Vase","die Vase"]];
+const PLA=[["Bibliothek","in der Bibliothek"],["Küche","in der Küche"],["Garten","im Garten"],["Weinkeller","im Weinkeller"],["Salon","im Salon"],["Dachboden","auf dem Dachboden"],["Wintergarten","im Wintergarten"]];
+const VIC=["Baron von Birkenfeld","Tante Hildegard","Fabrikant Hollmann","Professor Lindqvist","Lady Pemberton","Notar Quandt"];
+const MOT=["wurde vom Opfer erpresst","hatte hohe Spielschulden beim Opfer","sollte am nächsten Tag entlassen werden","wurde im Testament übergangen","hätte das ganze Vermögen geerbt","fürchtete, dass ein altes Geheimnis auffliegt","war seit Jahren mit dem Opfer verfeindet","wollte eine heimliche Affäre vertuschen"];
+const OCC=["Beim Herbstball auf Schloss Eichenhain","In der Silvesternacht in der Villa Morgenrot","Beim Geburtstagsdinner im Landhaus Lindenhof","Während eines Sturms im Hotel Seeblick","Bei der Testamentseröffnung auf Gut Falkenstein"];
+const WIT=["Spurensicherung:","Der Hausmeister erinnert sich:","Laut Gästebuch:","Eine Nachbarin schwört:","Aus dem Polizeiprotokoll:","Der Postbote berichtet:","Die Haushälterin sagt aus:"];
+const $=id=>document.getElementById(id);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mkRng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const shuffle=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const perms=n=>{if(n===1)return[[0]];const out=[];for(const p of perms(n-1))for(let i=0;i<=p.length;i++){const q=p.slice();q.splice(i,0,n-1);out.push(q)}return out};
+const pick=(arr,r)=>arr[Math.floor(r()*arr.length)];
+const allCands=n=>{const pr=perms(n),out=[];for(const A of pr)for(const B of pr)out.push([A,B]);return out};
+const dat=a=>a.replace(/^(das|den|die) /,m=>({"das ":"dem ","den ":"dem ","die ":"der "})[m]);
+const ini=s=>s.split(" ").map(w=>w[0]).join("");
+const hueOf=s=>HUE[SUS.indexOf(s)]??200;
+const SKIN={"Gärtner Gustav":"#e8b48f","Köchin Klara":"#f1c7a5","Butler Bernd":"#f5d3b8","Gräfin Greta":"#f5d3b8","Doktor Dietrich":"#e8b48f","Pfarrer Paul":"#f1c7a5","Zofe Zora":"#c98e66","Major Mertens":"#e8b48f","Fräulein Frieda":"#f5d3b8","Chauffeur Carlo":"#a8704b","Malerin Mia":"#f1c7a5","Bankier Bodo":"#e8b48f"};
+const LOOK={
+"Gärtner Gustav":{c:"#4f7a3a",top:`<path d="M12.5 23 Q20 34 27.5 23 Q24 28.5 20 28.5 Q16 28.5 12.5 23Z" fill="#7a5a3a" opacity=".6"/><ellipse cx="20" cy="14" rx="14" ry="3.2" fill="#e2c36b"/><rect x="13" y="6.5" width="14" height="8" rx="3" fill="#d9b552"/><rect x="13" y="11.5" width="14" height="2" fill="#8a3e1e"/>`},
+"Köchin Klara":{c:"#f4f1ec",top:`<circle cx="15.5" cy="24.2" r="1.5" fill="#e77" opacity=".55"/><circle cx="24.5" cy="24.2" r="1.5" fill="#e77" opacity=".55"/><circle cx="15" cy="7" r="4.2" fill="#fff"/><circle cx="20" cy="5.5" r="4.6" fill="#fff"/><circle cx="25" cy="7" r="4.2" fill="#fff"/><rect x="13" y="7" width="14" height="6" fill="#fff"/><rect x="12" y="11.5" width="16" height="3" rx="1" fill="#e9e4dc"/><path d="M14 34 h12 v6 h-12z" fill="#e05a47"/>`},
+"Butler Bernd":{c:"#1f1f24",top:`<path d="M17 32.5 L20 38 L23 32.5Z" fill="#fff"/><path d="M16.8 32 L20 33.6 L16.8 35.2Z M23.2 32 L20 33.6 L23.2 35.2Z" fill="#b3262b"/><path d="M11.6 20 Q12 11 20 11 Q28 11 28.4 20 Q27 15.5 22 15 L16 15.2 Q12.8 16 11.6 20Z" fill="#1d1d1d"/><path d="M17 24.4 Q20 23.2 23 24.4" stroke="#1d1d1d" stroke-width="1.1" fill="none" stroke-linecap="round"/>`},
+"Gräfin Greta":{c:"#6a2c70",back:`<ellipse cx="20" cy="24" rx="11.5" ry="11" fill="#6b3b1f"/>`,mouth:"#c0392b",top:`<path d="M11.6 21 Q12 12 20 12.5 Q28 12 28.4 21 Q26 15.5 20 15.5 Q14 15.5 11.6 21Z" fill="#6b3b1f"/><path d="M14 13 L15.5 8.5 L17.6 11.6 L20 7 L22.4 11.6 L24.5 8.5 L26 13Z" fill="#f2c94c" stroke="#b8901c" stroke-width=".6"/><g fill="#fff">${[14,17,20,23,26].map((x,i)=>`<circle cx="${x}" cy="${32+[1,0,-.3,0,1][i]}" r="1.1"/>`).join("")}</g>`},
+"Doktor Dietrich":{c:"#e6eef0",top:`<ellipse cx="12.4" cy="18" rx="2.6" ry="4" fill="#c8c8c8"/><ellipse cx="27.6" cy="18" rx="2.6" ry="4" fill="#c8c8c8"/><g fill="none" stroke="#333" stroke-width=".9"><circle cx="16.8" cy="21" r="2.6"/><circle cx="23.2" cy="21" r="2.6"/><path d="M19.4 21 h1.2"/></g><path d="M16 33 Q20 37 24 33" fill="none" stroke="#555" stroke-width="1.2"/>`},
+"Pfarrer Paul":{c:"#1c1c22",top:`<rect x="18" y="30" width="4" height="2.6" rx=".6" fill="#fff"/><path d="M11.6 22 Q11 15 14.5 13 L15.2 17 Q13 18 12.6 22Z M28.4 22 Q29 15 25.5 13 L24.8 17 Q27 18 27.4 22Z" fill="#8a6a4a"/><g fill="none" stroke="#333" stroke-width=".9" transform="rotate(-9 20 22)"><circle cx="16.8" cy="22" r="2.4"/><circle cx="23.2" cy="22" r="2.4"/><path d="M19.2 22 h1.6"/></g>`},
+"Zofe Zora":{c:"#26262c",back:`<path d="M10.5 26 Q9 12 20 11.5 Q31 12 29.5 26Z" fill="#2b1b12"/>`,top:`<path d="M11.6 21 Q12 13 20 13 Q28 13 28.4 21 Q24 16.5 20 17 Q16 16.5 11.6 21Z" fill="#2b1b12"/><path d="M12.5 13.5 Q20 8.5 27.5 13.5 Q20 11.2 12.5 13.5Z" fill="#fff"/><g fill="#fff">${[13.5,16.5,20,23.5,26.5].map(x=>`<circle cx="${x}" cy="${12.6-(x===20?1.4:x===16.5||x===23.5?.9:0)}" r="1.5"/>`).join("")}</g><path d="M16.5 32 L20 35 L23.5 32Z" fill="#fff"/>`},
+"Major Mertens":{c:"#5b6b3a",top:`<rect x="8" y="32" width="5" height="2" rx="1" fill="#d4af37"/><rect x="27" y="32" width="5" height="2" rx="1" fill="#d4af37"/><path d="M11 15.5 Q20 3.5 29 15.5Z" fill="#4a5a2e"/><rect x="11" y="13.5" width="18" height="3" fill="#2f3a1d"/><path d="M12 16.5 Q20 19.5 28 16.5 L28 15.8 L12 15.8Z" fill="#1d1d1d"/><circle cx="20" cy="11.2" r="1.6" fill="#d4af37"/><path d="M13.5 24.6 Q17 21.8 20 24 Q23 21.8 26.5 24.6 Q23 25.8 20 24.9 Q17 25.8 13.5 24.6Z" fill="#7a5230"/>`},
+"Fräulein Frieda":{c:"#e07aa0",back:`<ellipse cx="20" cy="23" rx="12" ry="11" fill="#e9c461"/>`,mouth:"#c0392b",top:`<g fill="#f1d27a">${[[13,15],[16.5,12],[20,11],[23.5,12],[27,15],[12,19.5],[28,19.5]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2"/>`).join("")}</g><circle cx="24.6" cy="24" r=".55" fill="#2a1733"/><circle cx="11.6" cy="24" r="1" fill="#fff"/><circle cx="28.4" cy="24" r="1" fill="#fff"/>`},
+"Chauffeur Carlo":{c:"#2f2f36",mouthD:"M16.5 24.8 Q20 28 23.5 24.8",top:`<rect x="11.4" y="17" width="1.8" height="6" rx=".8" fill="#2a1a10"/><rect x="26.8" y="17" width="1.8" height="6" rx=".8" fill="#2a1a10"/><rect x="11.5" y="9" width="17" height="6.5" rx="2.5" fill="#1d1d22"/><path d="M11.5 15 Q20 18.5 28.5 15 L28.5 14 L11.5 14Z" fill="#111"/><rect x="17.5" y="10.5" width="5" height="2" rx="1" fill="#cfd3d6"/><circle cx="20" cy="35" r=".9" fill="#cfd3d6"/><circle cx="20" cy="38" r=".9" fill="#cfd3d6"/>`},
+"Malerin Mia":{c:"#f5efe6",back:`<path d="M10.5 30 Q9 13 20 12.5 Q31 13 29.5 30Z" fill="#b5452a"/>`,top:`<path d="M8 33 h24 M8 36 h24 M8 39 h24" stroke="#7b3fa0" stroke-width="1.4"/><ellipse cx="18" cy="13" rx="10.5" ry="4.6" fill="#7b3fa0" transform="rotate(-12 18 13)"/><rect x="17" y="7" width="1.6" height="2.6" rx=".8" fill="#5e2d7d"/><circle cx="24.8" cy="24.6" r="1.4" fill="#9b59b6"/>`},
+"Bankier Bodo":{c:"#23304a",top:`<path d="M17 32.5 L20 38 L23 32.5Z" fill="#fff"/><path d="M19.2 33.5 h1.6 l.6 5 h-2.8z" fill="#7a1f2b"/><rect x="13" y="2.5" width="14" height="11" rx="1" fill="#1a1a1a"/><rect x="13" y="10.5" width="14" height="2.2" fill="#7a1f2b"/><rect x="9.5" y="12.8" width="21" height="2.6" rx="1.2" fill="#1a1a1a"/><circle cx="23.2" cy="21" r="2.7" fill="none" stroke="#c9a227" stroke-width="1"/><path d="M25.6 22.5 Q27 27 25 31" fill="none" stroke="#c9a227" stroke-width=".6"/>`}};
+function portrait(s){const L=LOOK[s];if(!L)return null;const sk=SKIN[s]||"#f1c7a5";
+ return `<svg viewBox="0 0 40 40" aria-hidden="true">${L.back||""}<ellipse cx="20" cy="41" rx="14.5" ry="9.5" fill="${L.c}"/><rect x="18" y="27.5" width="4" height="4" fill="${sk}"/><circle cx="20" cy="21" r="8.5" fill="${sk}"/><circle cx="17" cy="21" r="1.05" fill="#2a1733"/><circle cx="23" cy="21" r="1.05" fill="#2a1733"/><path d="${L.mouthD||"M17.5 25 Q20 26.8 22.5 25"}" stroke="${L.mouth||"#2a1733"}" stroke-width="1" fill="none" stroke-linecap="round"/>${L.top}</svg>`}
+const ICON={
+"Seil":`<g fill="none" stroke="#b0874a" stroke-width="3" stroke-linecap="round"><circle cx="18" cy="20" r="12"/><circle cx="18" cy="20" r="7"/><circle cx="18" cy="20" r="2.5"/><path d="M30 21 Q34 28 37 35"/></g>`,
+"Kerzenständer":`<ellipse cx="20" cy="35.5" rx="9" ry="2.8" fill="#c9a227"/><rect x="18" y="18" width="4" height="17" fill="#d4af37"/><rect x="14" y="16" width="12" height="3.2" rx="1.6" fill="#c9a227"/><rect x="17" y="7.5" width="6" height="9" rx="1" fill="#f4efe2"/><path d="M20 1.5 Q24 5.5 20 8.2 Q16 5.5 20 1.5Z" fill="#f39c12"/>`,
+"Gift":`<rect x="16" y="2.5" width="8" height="4.5" rx="1.2" fill="#8b5a2b"/><rect x="16.5" y="6" width="7" height="10" fill="#3fae5a"/><circle cx="20" cy="26" r="11" fill="#3fae5a"/><rect x="13" y="22.5" width="14" height="8" rx="1.5" fill="#fff"/><path d="M17 24.5 l6 4 M23 24.5 l-6 4" stroke="#222" stroke-width="1.5" stroke-linecap="round"/>`,
+"Spazierstock":`<path d="M13 9 Q13 3 18.5 3 Q24 3 24 9 L24 35" fill="none" stroke="#7a4a24" stroke-width="3.6" stroke-linecap="round"/><rect x="22.2" y="33.5" width="3.6" height="4" rx="1" fill="#c9a227"/>`,
+"Bratpfanne":`<rect x="25" y="19.5" width="14" height="5" rx="2.5" fill="#7a4a24"/><circle cx="15" cy="22" r="11" fill="#2f2f36"/><circle cx="15" cy="22" r="8" fill="#4a4a55"/><path d="M10 18 Q13 15.5 17 16" stroke="#6a6a77" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+"Brieföffner":`<path d="M6 34 L27 11 L30.5 14.5 L9.5 37.5Z" fill="#d5d9dc" stroke="#9aa0a6" stroke-width="1"/><path d="M26 12 L31 7 L34.5 10.5 L29.5 15.5Z" fill="#b3262b"/><path d="M25 9.5 L32 16.5" stroke="#c9a227" stroke-width="2.4" stroke-linecap="round"/>`,
+"Vase":`<path d="M15 5 h10 v3.5 Q21 10 22 13 Q31 18 29 28 Q27 36.5 20 36.5 Q13 36.5 11 28 Q9 18 18 13 Q19 10 15 8.5Z" fill="#3d7fc4"/><path d="M11.4 23.5 Q20 27 28.6 23.5 L28.9 26.8 Q20 30.3 11.1 26.8Z" fill="#f2c94c"/>`,
+"Bibliothek":`<rect x="5" y="4" width="30" height="33" rx="2" fill="#7a4a24"/><rect x="7.5" y="6.5" width="25" height="13" fill="#4a2b14"/><rect x="7.5" y="21.5" width="25" height="13" fill="#4a2b14"/>${[[9,"#b3262b",11],[12.5,"#3d7fc4",10],[16,"#f2c94c",12],[19.5,"#3fae5a",9],[23,"#7b3fa0",11]].map(([x,c,hh])=>`<rect x="${x}" y="${19.5-hh}" width="3" height="${hh}" fill="${c}"/>`).join("")}${[[9,"#3fae5a",10],[12.5,"#f2c94c",12],[16,"#b3262b",9],[19.5,"#3d7fc4",11],[26,"#e07aa0",12]].map(([x,c,hh])=>`<rect x="${x}" y="${34.5-hh}" width="3" height="${hh}" fill="${c}"/>`).join("")}<rect x="26" y="10" width="3" height="9.5" fill="#e9dcc6" transform="rotate(14 27.5 19)"/>`,
+"Küche":`<path d="M15 9 Q13 6 15 3 M20 9 Q18 6 20 3 M25 9 Q23 6 25 3" stroke="#aab" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="4.5" y="20" width="5" height="3.5" rx="1.7" fill="#8f1d21"/><rect x="30.5" y="20" width="5" height="3.5" rx="1.7" fill="#8f1d21"/><rect x="8" y="16" width="24" height="17" rx="4" fill="#d1342f"/><ellipse cx="20" cy="15.5" rx="13" ry="3.4" fill="#8f1d21"/><circle cx="20" cy="11.8" r="2.2" fill="#333"/><rect x="6" y="34" width="28" height="3" rx="1.5" fill="#555"/>`,
+"Garten":`<ellipse cx="20" cy="36" rx="17" ry="3.5" fill="#6dbb5c"/><rect x="18" y="21" width="4" height="15" rx="1" fill="#7a4a24"/><circle cx="13" cy="19" r="6.5" fill="#3f8f45"/><circle cx="27" cy="19" r="6.5" fill="#3f8f45"/><circle cx="20" cy="13" r="9" fill="#4fa94f"/><circle cx="16" cy="11" r="1.4" fill="#e05a47"/><circle cx="24" cy="16" r="1.4" fill="#e05a47"/><circle cx="31" cy="33" r="2" fill="#f2c94c"/><circle cx="9" cy="33.5" r="1.8" fill="#e07aa0"/>`,
+"Weinkeller":`<path d="M10 7 Q7 20 10 33 L30 33 Q33 20 30 7Z" fill="#9a5b2e"/><path d="M15 7 Q13 20 15 33 M25 7 Q27 20 25 33" stroke="#7a4220" stroke-width="1.2" fill="none"/><rect x="8.3" y="11" width="23.4" height="2.6" fill="#555"/><rect x="8.3" y="26.5" width="23.4" height="2.6" fill="#555"/><rect x="18" y="18" width="4" height="4" rx="1" fill="#c9a227"/><path d="M20 22 v4" stroke="#7a1f2b" stroke-width="2" stroke-linecap="round"/><ellipse cx="20" cy="36" rx="12" ry="1.8" fill="#000" opacity=".15"/>`,
+"Salon":`<rect x="9" y="7" width="22" height="19" rx="6" fill="#7b3fa0"/><rect x="4.5" y="16" width="7" height="15" rx="3.5" fill="#6a3290"/><rect x="28.5" y="16" width="7" height="15" rx="3.5" fill="#6a3290"/><rect x="8" y="22" width="24" height="9" rx="3.5" fill="#9b59b6"/><rect x="8" y="31" width="3" height="5" rx="1" fill="#5a3518"/><rect x="29" y="31" width="3" height="5" rx="1" fill="#5a3518"/><circle cx="20" cy="15" r="1.3" fill="#c9a0e0"/>`,
+"Dachboden":`<rect x="9" y="20" width="22" height="16" fill="#e9dcc6"/><path d="M3 22 L20 5 L37 22 L33.5 22 L20 9 L6.5 22Z" fill="#b3262b"/><path d="M6.5 22 L20 9 L33.5 22Z" fill="#d9c7a8"/><circle cx="20" cy="17" r="4" fill="#f2c94c" stroke="#7a4a24" stroke-width="1.4"/><path d="M20 13 v8 M16 17 h8" stroke="#7a4a24" stroke-width="1"/><rect x="11" y="28" width="8" height="8" fill="#9a5b2e"/><path d="M23 26 l6 -3 l1.5 3 l-6 3z" fill="#8b5a2b"/>`,
+"Wintergarten":`<path d="M5 18 L20 7 L35 18 V35 H5Z" fill="#cfeaf2" stroke="#6f9fae" stroke-width="1.5" stroke-linejoin="round"/><path d="M12.5 12.5 V35 M20 7 V35 M27.5 12.5 V35 M5 25 H35" stroke="#6f9fae" stroke-width="1.1"/><path d="M16 34 l1 -5 h6 l1 5z" fill="#b5452a"/><ellipse cx="17" cy="25" rx="3.5" ry="1.8" fill="#3f8f45" transform="rotate(-30 17 25)"/><ellipse cx="23" cy="24" rx="3.5" ry="1.8" fill="#4fa94f" transform="rotate(30 23 24)"/><ellipse cx="20" cy="21.5" rx="1.8" ry="3.5" fill="#3f8f45"/>`};
+const icn=(n,cls)=>ICON[n]?`<span class="ic${cls?" "+cls:""}"><svg viewBox="0 0 40 40" aria-hidden="true">${ICON[n]}</svg></span>`:"";
+const av=(s,lg)=>{const p=portrait(s);return `<span class="av${lg?" lg":""}" style="--h:${hueOf(s)}">${p||esc(ini(s))}</span>`};
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+
+function generate(seed,n){
+  const r=mkRng(seed);
+  const S=shuffle(SUS,r).slice(0,n),W=shuffle(WEA,r).slice(0,n),P=shuffle(PLA,r).slice(0,n);
+  const V=pick(VIC,r);
+  const wp=shuffle([...Array(n).keys()],r),pp=shuffle([...Array(n).keys()],r);
+  const m=Math.floor(r()*n);
+  const all=allCands(n);
+  const ind=[],dir=[];
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    if(pp[i]===j)dir.push({t:pick([`${S[i]} war ${P[j][1]}.`,`Zeugen sahen ${S[i]} ${P[j][1]}.`],r),f:(A,B)=>B[i]===j});
+    else ind.push({t:pick([`${S[i]} war nicht ${P[j][1]}.`,`${S[i]} hielt sich nicht ${P[j][1]} auf.`],r),f:(A,B)=>B[i]!==j});
+    if(wp[i]===j)dir.push({t:pick([`${S[i]} hatte ${W[j][1]}.`,`${S[i]} trug ${W[j][1]} bei sich.`],r),f:(A,B)=>A[i]===j});
+    else ind.push({t:pick([`${S[i]} hatte nicht ${W[j][1]}.`,`${S[i]} hat ${W[j][1]} nie angefasst.`],r),f:(A,B)=>A[i]!==j});
+  }
+  for(let j=0;j<n;j++)for(let k=0;k<n;k++){
+    const h=wp.indexOf(j),yes=pp[h]===k;
+    const f=(A,B)=>(B[A.indexOf(j)]===k)===yes;
+    ind.push({t:yes?pick([`Wer ${W[j][1]} hatte, war ${P[k][1]}.`,`${cap(W[j][1])} wurde ${P[k][1]} gesehen.`],r)
+                   :pick([`Wer ${W[j][1]} hatte, war nicht ${P[k][1]}.`,`${cap(W[j][1])} war nie ${P[k][1]}.`],r),f});
+  }
+  const pool=shuffle(ind,r).concat(shuffle(dir,r));
+  let chosen=[],sols=all;
+  for(const c of pool){const ns=sols.filter(([A,B])=>c.f(A,B));if(ns.length<sols.length){chosen.push(c);sols=ns;if(sols.length===1)break}}
+  for(const c of shuffle(chosen,r)){const rest=chosen.filter(x=>x!==c);if(all.filter(([A,B])=>rest.every(x=>x.f(A,B))).length===1)chosen=rest}
+  const objs=shuffle(chosen,r);
+  const r2=mkRng(seed^0x5bd1e995);/* eigener Zufall für die Geschichte – Logik bleibt unverändert */
+  const mot=shuffle(MOT,r2).slice(0,n),occ=pick(OCC,r2);
+  return{S,W,P,V,wp,pp,m,n,mot,occ,clues:[`Polizeibericht: ${V} wurde tot ${P[pp[m]][1]} aufgefunden.`,...objs.map(c=>`${pick(WIT,r2)} ${c.t}`)],preds:[null,...objs.map(c=>c.f)]};
+}
+
+const TUT={S:["Gärtner Gustav","Köchin Klara","Butler Bernd"],W:[WEA[0],WEA[1],WEA[2]],P:[PLA[0],PLA[1],PLA[2]],V:"Baron von Birkenfeld",
+  wp:[1,0,2],pp:[0,2,1],m:0,n:3,
+  clues:["Baron von Birkenfeld wurde tot in der Bibliothek aufgefunden.","Köchin Klara war draußen an der frischen Luft.","Köchin Klara hatte das Seil dabei.","Wer das Gift hatte, war in der Küche.","Gärtner Gustav kann Gift nicht ausstehen."]};
+const TSTEPS=[
+ {c:null,t:"Willkommen, Ermittler! Jeder Verdächtige hatte <b>genau eine</b> Waffe und war an <b>genau einem</b> Ort. Im Gitter streichst du aus, was nicht passt (✕), bis nur noch eine Möglichkeit übrig ist (✓).",k:{}},
+ {c:1,t:"<b>Hinweis 2:</b> Klara war draußen – das kann nur der Garten sein. Also ✓ bei Klara/Garten. Damit war Klara nirgends sonst, und niemand anderes war im Garten: Rest der Zeile und Spalte wird ✕.",k:{"sp:1:2":2,"sp:1:0":1,"sp:1:1":1,"sp:0:2":1,"sp:2:2":1}},
+ {c:2,t:"<b>Hinweis 3:</b> Klara hatte das Seil. Gleiche Logik: ✓ bei Klara/Seil, Rest ✕. Und weil Klara im Garten war, war auch das Seil im Garten – das gehört ins dritte Gitter.",k:{"sw:1:0":2,"sw:1:1":1,"sw:1:2":1,"sw:0:0":1,"sw:2:0":1,"wp:0:2":2,"wp:0:0":1,"wp:0:1":1,"wp:1:2":1,"wp:2:2":1}},
+ {c:4,t:"<b>Hinweis 5:</b> Gustav hatte kein Gift. Für ihn bleibt nur der Kerzenständer – und damit hatte Bernd das Gift.",k:{"sw:0:2":1,"sw:0:1":2,"sw:2:1":1,"sw:2:2":2}},
+ {c:3,t:"<b>Hinweis 4:</b> Wer das Gift hatte, war in der Küche – das ist Bernd. Für Gustav bleibt nur die Bibliothek. Das dritte Gitter füllt sich gleich mit.",k:{"sp:2:1":2,"sp:2:0":1,"sp:0:1":1,"sp:0:0":2,"wp:2:1":2,"wp:2:0":1,"wp:1:1":1,"wp:1:0":2}},
+ {c:0,t:"<b>Hinweis 1:</b> Das Opfer lag in der Bibliothek. Wer war dort? Gustav – mit dem Kerzenständer. Tippe unten auf <b>Anklage erheben</b>!",k:{}}
+];
+
+const cellTrue=(g,i,j,A,B)=>g==="sw"?A[i]===j:g==="sp"?B[i]===j:B[A.indexOf(i)]===j;
+function decide(C,n){const out={};for(const g of["sw","sp","wp"])for(let i=0;i<n;i++)for(let j=0;j<n;j++){let any=false,all=true;for(const[A,B]of C){const v=cellTrue(g,i,j,A,B);any=any||v;all=all&&v}if(!any)out[`${g}:${i}:${j}`]=1;else if(all)out[`${g}:${i}:${j}`]=2}return out}
+function planSteps(g){
+  const n=g.n;let C=allCands(n),known=decide(C,n);const used=new Set(),steps=[];
+  const idx=g.preds.map((p,i)=>i).filter(i=>g.preds[i]);
+  while(Object.keys(known).length<3*n*n){
+    let best=null;
+    for(const i of idx){if(used.has(i))continue;const C2=C.filter(([A,B])=>g.preds[i](A,B));const k2=decide(C2,n);const nk=Object.keys(k2).filter(k=>!(k in known));if(nk.length&&(!best||nk.length<best.nk.length))best={cl:[i],C2,k2,nk}}
+    if(!best)for(const i of idx)for(const j of idx){if(best||i>=j||used.has(i)||used.has(j))continue;const C2=C.filter(([A,B])=>g.preds[i](A,B)&&g.preds[j](A,B));const k2=decide(C2,n);const nk=Object.keys(k2).filter(k=>!(k in known));if(nk.length)best={cl:[i,j],C2,k2,nk}}
+    if(!best)break;
+    best.cl.forEach(i=>used.add(i));steps.push({cl:best.cl,nk:best.nk,k2:best.k2});C=best.C2;known=best.k2;
+  }
+  return steps;
+}
+function fact(k,v){const[g,a,b]=k.split(":");const i=+a,j=+b,{S,W,P}=G;
+  if(g==="sw")return v===2?`${S[i]} hatte ${W[j][1]}.`:`${S[i]} hatte nicht ${W[j][1]}.`;
+  if(g==="sp")return v===2?`${S[i]} war ${P[j][1]}.`:`${S[i]} war nicht ${P[j][1]}.`;
+  return v===2?`${cap(W[i][1])} war ${P[j][1]}.`:`${cap(W[i][1])} war nicht ${P[j][1]}.`}
+function deco(t){let h=esc(t);const{S,W,P}=G;
+  S.forEach(s=>{h=h.split(esc(s)).join(`<span class="who" style="--h:${hueOf(s)}">${esc(s)}</span>`)});
+  [...W.map(w=>w[0]),...P.map(p=>p[0])].forEach(w=>{h=h.replace(new RegExp(`(?<![A-Za-zÄÖÜäöüß])${w}(?![a-zäöüß])`,"g"),`<b>${w}</b>`)});
+  return h}
+
+const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const now=new Date(),dayKey=dk(now),yKey=dk(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1));
+const caseNo=Math.max(1,Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2026,10,28))/864e5)+1);
+const dateTxt=now.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let krumel=0,checks=0;
+let G,mode,marks,autoK,hist,selS,selW,tries,done,t0,secs,steps,stepAt,tips,tutAt,rival,curSeed,curN,curDay,chalLabel;
+let autoOn=store.get("tf-auto");if(autoOn===null)autoOn=true;$("auto").checked=autoOn;
+const caseNoOf=d=>{const[y,mo,da]=d.split("-").map(Number);return Math.max(1,Math.floor((Date.UTC(y,mo-1,da)-Date.UTC(2026,10,28))/864e5)+1)};
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+
+function start(md,opt={}){
+  mode=md;rival=opt.rival??null;chalLabel=opt.label||"";
+  Object.entries({tut:"mTut",daily:"mDaily",easy:"mEasy",hard:"mHard"}).forEach(([k,id])=>$(id).classList.toggle("on",k===md));
+  if(md==="tut")G=TUT;
+  else{curN=opt.n||(md==="hard"?4:3);curDay=opt.day||(md==="daily"?dayKey:null);
+    curSeed=opt.seed??(md==="daily"?hash("tagesfall-"+dayKey):Math.floor(Math.random()*1e9));G=generate(curSeed,curN)}
+  marks={};autoK=new Set();hist=[];selS=selW=null;tries=[];done=false;t0=Date.now();secs=0;tips=0;stepAt=0;tutAt=0;krumel=0;checks=0;
+  steps=md==="tut"?[]:planSteps(G);
+  $("akte").textContent=md==="daily"?`Akte Nr. ${String(caseNo).padStart(3,"0")}`:md==="tut"?"Ausbildungsakte":md==="chal"?"Herausforderung":"Übungsakte";
+  $("sub").textContent=md==="daily"?dateTxt:md==="tut"?"Ein Übungsfall zum Mitmachen":md==="chal"?chalLabel:`${G.n} Verdächtige`;
+  $("chk").textContent="";
+  $("tip").hidden=md==="tut";$("hintBox").innerHTML="";$("result").hidden=true;
+  render();renderTut();
+  const saved=md==="daily"&&store.get("ix-"+dayKey);
+  if(saved){tries=saved.tries;tips=saved.tips||0;secs=saved.secs;done=true;finish(saved.won,false)}
+  updDock();
+}
+
+function render(){
+  const{S,W,P,V,clues}=G;
+  const story=G.occ?`${esc(G.occ)} wird ${esc(V)} tot aufgefunden. Die Türen waren verriegelt – der Täter muss einer der Anwesenden sein. Und jeder von ihnen hatte ein Motiv.`
+    :`${esc(V)} ist tot.`;
+  const chal=rival!==null?`<div class="box" style="margin:0 0 14px;border-color:var(--red)"><b>Herausforderung!</b> Jemand hat diesen Fall in <b>${fmt(rival)}</b> gelöst. Schaffst du's schneller?</div>`
+    :mode==="chal"?`<div class="box" style="margin:0 0 14px;border-color:var(--red)"><b>Herausforderung!</b> Ein Freund hat dir diesen Fall geschickt.</div>`:"";
+  $("intro").innerHTML=`<span class="stamp anim" id="stamp">Ungelöst</span><h2>Mord!</h2>${chal}
+    <p>${story}</p><p class="ida">Inspektorin Ida zückt ihren Notizblock: »Jeder hier hatte genau eine Waffe und war an genau einem Ort. Finden wir heraus, wer es war – und womit.«</p>
+    ${G.mot?`<h3 style="font-size:13px;color:var(--mute);margin:14px 0 6px;font-weight:600">Verdächtige und ihre Motive</h3><ul style="list-style:none;margin:0;padding:0;display:grid;gap:6px">${S.map((s,i)=>`<li style="display:flex;gap:12px;align-items:center">${av(s,1)}<span><b>${esc(s)}</b> <span class="trait">– ${esc(TRAIT[s]||"")}</span><br>Motiv: ${esc(s.split(" ").pop())} ${esc(G.mot[i])}.</span></li>`).join("")}</ul>`:""}
+    <div class="lists">${G.mot?"":`<div><h3>Verdächtige</h3><ul>${S.map(s=>`<li>${av(s)}${esc(s)}</li>`).join("")}</ul></div>`}
+    <div><h3>Waffen</h3><ul>${W.map(w=>`<li>${icn(w[0])}${esc(w[0])}</li>`).join("")}</ul></div>
+    <div><h3>Orte</h3><ul>${P.map(p=>`<li>${icn(p[0])}${esc(p[0])}</li>`).join("")}</ul></div></div>`;
+  $("clues").innerHTML=clues.map((c,i)=>`<li data-c="${i}"><span class="no">${i+1}</span><span class="txt">${deco(c)}</span></li>`).join("");
+  const short=s=>s.split(" ").pop();
+  const grid=(g,rows,cols,title,withAv)=>`<div class="scroll"><table><caption>${title}</caption>
+    <thead><tr><th></th>${cols.map(c=>`<th>${icn(c,"top")}<div>${esc(c)}</div></th>`).join("")}</tr></thead><tbody>
+    ${rows.map((rw,i)=>`<tr><th>${withAv?av(rw):icn(rw,"row")}${esc(withAv?short(rw):rw)}</th>${cols.map((c,j)=>`<td><button class="cell" data-k="${g}:${i}:${j}" aria-label="${esc(rw)} / ${esc(c)}"></button></td>`).join("")}</tr>`).join("")}
+    </tbody></table></div>`;
+  $("grids").innerHTML=grid("sw",S,W.map(w=>w[0]),"Verdächtige × Waffen",1)+grid("sp",S,P.map(p=>p[0]),"Verdächtige × Orte",1)+grid("wp",W.map(w=>w[0]),P.map(p=>p[0]),"Waffen × Orte",0);
+  updCount();updProg();
+}
+function paint(k,isNew){const b=document.querySelector(`.cell[data-k="${k}"]`);if(!b)return;const v=marks[k]||0;
+  b.className="cell"+(v===1?" x":v===2?" o":"")+(v&&autoK.has(k)?" auto":"")+(isNew?" new":"");b.textContent=["","✕","✓"][v]}
+function updProg(){const n=G.n,c=Object.values(marks).filter(Boolean).length;$("prog").style.width=Math.round(100*c/(3*n*n))+"%"}
+function updCount(){const u=document.querySelectorAll(".clist li.used").length;$("cnt").textContent=`${u} von ${G.clues.length} abgehakt`}
+function snap(){hist.push(JSON.stringify([marks,[...autoK]]));if(hist.length>80)hist.shift()}
+function clearNew(){document.querySelectorAll(".cell.new").forEach(c=>c.classList.remove("new"))}
+function applyCells(obj){clearNew();for(const[k,v]of Object.entries(obj)){marks[k]=v;autoK.delete(k);paint(k,true)}updProg()}
+function focusClues(list){document.querySelectorAll(".clist li").forEach(li=>{li.classList.remove("focus");if(list.includes(+li.dataset.c))li.classList.add("used","focus")});updCount()}
+
+function tapCell(k){
+  if(done)return;snap();clearNew();
+  const v=((marks[k]||0)+1)%3;marks[k]=v;autoK.delete(k);paint(k,false);buzz(8);
+  const[g,a,b]=k.split(":");
+  if(v===2&&autoOn){for(let t=0;t<G.n;t++){for(const kk of[`${g}:${a}:${t}`,`${g}:${t}:${b}`]){if(kk!==k&&!marks[kk]){marks[kk]=1;autoK.add(kk);paint(kk,false)}}}}
+  if(v===0){/* ✓ zurückgenommen: automatische ✕ dieser Zeile/Spalte entfernen */
+    for(let t=0;t<G.n;t++)for(const kk of[`${g}:${a}:${t}`,`${g}:${t}:${b}`])if(autoK.has(kk)){delete marks[kk];autoK.delete(kk);paint(kk,false)}}
+  updProg();
+}
+
+function renderTut(){
+  if(mode!=="tut"){$("tut").hidden=true;return}
+  const s=TSTEPS[tutAt],last=tutAt===TSTEPS.length-1;
+  $("tut").hidden=false;
+  $("tut").innerHTML=`<div class="step">Inspektorin Ida erklärt · Schritt ${tutAt+1} von ${TSTEPS.length}</div>
+    <div class="dots">${TSTEPS.map((x,i)=>`<i class="${i<=tutAt?"on":""}"></i>`).join("")}</div>
+    <p style="margin:0 0 12px">${s.t}</p>
+    <div class="row">${last?"":`<button class="primary" id="tNext">Weiter</button>`}<button id="tSkip">${last?"Zum Tagesfall":"Überspringen"}</button></div>`;
+  applyCells(s.k);focusClues(s.c===null?[]:[s.c]);
+}
+
+function giveTip(){
+  if(done||mode==="tut")return;
+  if(krumel>=MAXTIP){$("hintBox").innerHTML=`<div class="box"><p style="display:flex;gap:10px;align-items:center"><span class="dogmini">${DOG}</span><b>Krümel schläft.</b></p><p>Er hat für diesen Fall genug geschnüffelt – jetzt bist du dran, Ermittler!</p></div>`;return}
+  snap();krumel++;tips++;updDock();
+  if(stepAt>=steps.length){$("hintBox").innerHTML=`<div class="box"><p>Das Gitter ist komplett lösbar ausgefüllt.</p><p>Schau in Hinweis 1, wo das Opfer lag – wer war dort, und mit welcher Waffe?</p></div>`;return}
+  const s=steps[stepAt++];
+  const yes=s.nk.filter(k=>s.k2[k]===2),no=s.nk.filter(k=>s.k2[k]===1);
+  const head=s.cl.length===1?`Schau dir <b>Hinweis ${s.cl[0]+1}</b> an`:`Nimm <b>Hinweis ${s.cl[0]+1}</b> und <b>${s.cl[1]+1}</b> zusammen`;
+  const facts=(yes.length?yes:no).slice(0,3).map(k=>`<p>→ ${deco(fact(k,s.k2[k]))}</p>`).join("");
+  const extra=yes.length&&no.length?`<p class="hint" style="margin:0">Dadurch fallen außerdem ${no.length} Felder weg.</p>`:"";
+  $("hintBox").innerHTML=`<div class="box"><p style="display:flex;gap:10px;align-items:center"><span class="dogmini">${DOG}</span><b>Krümel schnüffelt herum …</b></p><p>${head}${stepAt>1?" – zusammen mit dem, was du schon weißt":""}. Daraus folgt:</p>${facts}${extra}</div>`;
+  const add={};s.nk.forEach(k=>add[k]=s.k2[k]);applyCells(add);focusClues(s.cl);buzz(15);
+}
+
+function openSheet(html){$("sheet").innerHTML=`<div class="grab"></div>${html}`;$("veil").hidden=false}
+function closeSheet(){$("veil").hidden=true}
+function accuseSheet(){
+  const{S,W}=G;
+  openSheet(`<h2>Anklage erheben</h2>
+    <div style="font-weight:600">Wer war es?</div><div class="chips">${S.map((s,i)=>`<button data-s="${i}" class="${selS===i?"sel":""}">${av(s)}${esc(s)}</button>`).join("")}</div>
+    <div style="font-weight:600">Womit?</div><div class="chips">${W.map((w,i)=>`<button data-w="${i}" class="${selW===i?"sel":""}">${icn(w[0])}${esc(w[0])}</button>`).join("")}</div>
+    <div class="row"><button class="go" id="go" style="flex:1" ${selS===null||selW===null?"disabled":""}>Anklagen</button><button id="close">Abbrechen</button></div>
+    <div class="msg" id="msg">Noch ${3-tries.length} von 3 Versuchen <span class="tries">${tries.map(t=>t?"🟩":"🟥").join("")}</span></div>`);
+}
+function accuse(){
+  const ok=selS===G.m&&selW===G.wp[G.m];tries.push(ok);
+  if(ok||tries.length>=3){done=true;secs=Math.round((Date.now()-t0)/1000);closeSheet();buzz(ok?[30,40,30]:200);
+    if(mode==="daily"){store.set("ix-"+dayKey,{won:ok,tries,secs,tips});bumpStats(ok)}
+    if(mode==="tut")store.set("tf-tut",true);
+    finish(ok,true)}
+  else{accuseSheet();$("msg").insertAdjacentHTML("afterbegin","Falsch! ");const sh=$("sheet");sh.classList.remove("shake");void sh.offsetWidth;sh.classList.add("shake");buzz(120)}
+}
+function bumpStats(won){const s=store.get("ix-stats")||{p:0,w:0,s:0,b:0,l:null};s.p++;if(won){s.w++;s.s=s.l===yKey?s.s+1:1;s.b=Math.max(s.b,s.s);s.l=dayKey}else s.s=0;store.set("ix-stats",s)}
+
+function finish(won,scroll){
+  const{S,W,P,V,wp,pp,m,n}=G;
+  const st=$("stamp");st.textContent=won?"Gelöst":"Entkommen";st.className="stamp big anim"+(won?" ok":"");
+  const mm=Math.floor(secs/60),ss=String(secs%60).padStart(2,"0");
+  const label=mode==="daily"?`Tagesfall #${caseNo}`:mode==="tut"?"Einführung":mode==="chal"?chalLabel:"Übungsfall";
+  const link=mode==="tut"?"":curDay?`${BASE}#tag-${curDay.replace(/-/g,"")}${won?`-t${secs}`:""}`:`${BASE}#fall-${curN}-${curSeed}${won?`-t${secs}`:""}`;
+  const share=`🔍 Sagaxa · ${label}\n${tries.map(t=>t?"🟩":"🟥").join("")} ${won?"gelöst":"ungelöst"} · ⏱ ${mm}:${ss} · 💡 ${tips}${link?`\n${link}`:""}`;
+  const dare=link?(won?`Ich hab den ${label} in ${mm}:${ss} gelöst${tips?` (mit ${tips} Tipp${tips>1?"s":""})`:""}. Schaffst du's schneller? 🔍\n${link}`:`Ich hab mir am ${label} die Zähne ausgebissen. Knackst du ihn? 🔍\n${link}`):"";
+  const vs=rival!==null&&won?(secs<rival?`<p class="box" style="margin-top:12px"><b>Herausforderung gewonnen!</b> Du warst ${fmt(rival-secs)} schneller.</p>`:secs===rival?`<p class="box" style="margin-top:12px">Exakt gleich schnell – Unentschieden!</p>`:`<p class="box" style="margin-top:12px">Knapp verloren: ${fmt(secs-rival)} langsamer als dein Herausforderer.</p>`):"";
+  const conf=G.mot?`<p style="margin:8px 0 0">${deco(`${S[m]} ${won?"gesteht":"gestand Wochen später"}. Das Motiv: ${S[m]} ${G.mot[m]}.`)}</p>`:"";
+  const rows=[...Array(n).keys()].map(i=>`<li>${esc(S[i])}: ${esc(W[wp[i]][0])}, ${esc(P[pp[i]][0])}${i===m?" <b>← Täter</b>":""}</li>`).join("");
+  const s=store.get("ix-stats");
+  const stats=mode==="daily"&&s?`<div class="stats"><div><b>${s.p}</b><span>Gespielt</span></div><div><b>${Math.round(100*s.w/s.p)}%</b><span>Gelöst</span></div><div><b>${s.s}</b><span>Serie</span></div><div><b>${s.b}</b><span>Beste</span></div></div>`:"";
+  $("result").hidden=false;
+  $("result").innerHTML=`<h2>${won?"Fall gelöst!":"Der Täter ist entkommen."}</h2><p class="ida" style="margin:0 0 8px">${won?(tips?"Ida: »Gute Arbeit – mit ein bisschen Hilfe von Krümel.«":"Ida: »Hervorragend, Kollege! Ganz ohne Krümels Nase.«"):"Ida: »Kopf hoch. Morgen erwischen wir den Nächsten.«"}</p>
+    <p style="margin:0">${deco(`${S[m]} hat ${V} ${P[pp[m]][1]} mit ${dat(W[wp[m]][1])} umgebracht.`)}</p>${conf}${vs}
+    <ul style="margin:8px 0 0;padding-left:20px">${rows}</ul>${stats}
+    <div class="share" id="shareTxt">${esc(share)}</div>
+    <div id="dareTxt" hidden>${esc(dare)}</div>
+    <div class="row">${dare?`<button class="go" id="dare">Freund herausfordern</button>`:""}<button class="primary" id="copy">Ergebnis kopieren</button>${mode==="tut"?`<button id="toDaily">Zum Tagesfall</button>`:mode==="daily"?`<button id="more">Übungsfall spielen</button>`:`<button id="again">Neuer Übungsfall</button>`}</div>
+    <p class="hint" id="copyMsg"></p>${mode==="daily"?`<p class="cd" id="cd"></p>`:""}`;
+  updDock();tick();
+  if(scroll)$("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function updDock(){$("openAcc").disabled=done;$("openAcc").textContent=done?"Fall abgeschlossen":"Anklage erheben";const left=MAXTIP-krumel;$("tipTxt").textContent=left>0?`Krümel · ${left}×`:"Krümel schläft";$("tip").disabled=done||left<=0;
+  const cb=$("check");if(cb){cb.disabled=done||checks>=1;cb.textContent=checks>=1?"Fehler geprüft":"Fehler prüfen (1×)"}}
+function tick(){
+  const s=done?secs:Math.round((Date.now()-t0)/1000);$("timer").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+  const cd=$("cd");if(cd){const t=new Date();const ms=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1)-t;const h=Math.floor(ms/36e5),mi=Math.floor(ms%36e5/6e4),se=Math.floor(ms%6e4/1e3);
+    cd.textContent=`Nächster Fall in ${h}:${String(mi).padStart(2,"0")}:${String(se).padStart(2,"0")}`}}
+const ticker=setInterval(tick,1000);
+
+function changelog(){openSheet(`<h2>Was ist neu?</h2><div class="log">${CHANGELOG.map(([v,l])=>`<h3>v${v}${v===VERSION?" (aktuell)":""}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`).join("")}</div><div class="row" style="margin-top:14px"><button id="close">Schließen</button></div>`)}
+
+$("auto").addEventListener("change",e=>{autoOn=e.target.checked;store.set("tf-auto",autoOn)});
+$("veil").addEventListener("click",e=>{if(e.target.id==="veil")closeSheet()});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,li");if(!b)return;
+  if(b.matches(".clist li")){b.classList.toggle("used");b.classList.remove("focus");updCount();buzz(6);return}
+  if(b.classList.contains("cell")){tapCell(b.dataset.k);return}
+  if(b.dataset.s!==undefined){selS=+b.dataset.s;accuseSheet();return}
+  if(b.dataset.w!==undefined){selW=+b.dataset.w;accuseSheet();return}
+  switch(b.id){
+    case"go":if(!done)accuse();return;
+    case"openAcc":if(!done)accuseSheet();return;
+    case"close":closeSheet();return;
+    case"tip":giveTip();return;
+    case"undo":{const h=hist.pop();if(!h)return;const[mk,ak]=JSON.parse(h);marks=mk;autoK=new Set(ak);document.querySelectorAll(".cell").forEach(c=>paint(c.dataset.k,false));updProg();return}
+    case"clear":snap();marks={};autoK=new Set();document.querySelectorAll(".cell").forEach(c=>paint(c.dataset.k,false));updProg();return;
+    case"tNext":tutAt++;renderTut();return;
+    case"tSkip":case"toDaily":store.set("tf-tut",true);start("daily");scrollTo({top:0,behavior:"smooth"});return;
+    case"copy":navigator.clipboard.writeText($("shareTxt").textContent).then(()=>$("copyMsg").textContent="Kopiert – ab in die WhatsApp-Gruppe damit.",()=>$("copyMsg").textContent="Kopieren nicht erlaubt – Text bitte markieren und kopieren.");return;
+    case"more":start("easy");scrollTo({top:0,behavior:"smooth"});return;
+    case"again":start(G.n===4?"hard":"easy");scrollTo({top:0,behavior:"smooth"});return;
+    case"ver":changelog();return;
+    case"dare":navigator.clipboard.writeText($("dareTxt").textContent).then(()=>$("copyMsg").textContent="Herausforderung kopiert – schick sie per WhatsApp an deine Freunde.",()=>$("copyMsg").textContent="Kopieren nicht erlaubt.");return;
+    case"check":checkErr();return;
+  }
+  const md={mTut:"tut",mDaily:"daily",mEasy:"easy",mHard:"hard"}[b.id];if(md)start(md);
+});
+
+function checkErr(){
+  if(done)return;
+  if(checks>=1){$("chk").textContent="Fehler prüfen geht nur einmal pro Fall.";return}
+  document.querySelectorAll(".cell.bad").forEach(c=>c.classList.remove("bad"));
+  const filled=Object.entries(marks).filter(([k,v])=>v);
+  if(!filled.length){$("chk").textContent="Noch nichts eingetragen – erst ein paar Felder ausfüllen.";return}
+  checks++;tips++;updDock();
+  const A=G.wp,B=G.pp;let bad=0;
+  for(const[k,v]of filled){const[g,a,b]=k.split(":");const t=cellTrue(g,+a,+b,A,B);if((v===2)!==t){bad++;document.querySelector(`.cell[data-k="${k}"]`)?.classList.add("bad")}}
+  $("chk").textContent=bad?`${bad} ${bad===1?"Feld ist":"Felder sind"} falsch (rot markiert). Zählt als 1 Tipp.`:"Bisher alles richtig – weiter so! Zählt als 1 Tipp.";buzz(bad?120:20);
+}
+function fromHash(){
+  const h=location.hash;let mt;
+  if(mt=h.match(/^#tag-(\d{4})(\d{2})(\d{2})(?:-t(\d+))?$/)){const day=`${mt[1]}-${mt[2]}-${mt[3]}`,rv=mt[4]?+mt[4]:null;
+    if(day===dayKey)start("daily",{rival:rv});else start("chal",{day,seed:hash("tagesfall-"+day),n:3,rival:rv,label:`Tagesfall #${caseNoOf(day)}`});return true}
+  if(mt=h.match(/^#fall-([34])-(\d+)(?:-t(\d+))?$/)){start("chal",{n:+mt[1],seed:+mt[2],rival:mt[3]?+mt[3]:null,label:"Übungsfall"});return true}
+  return false}
+window.addEventListener("hashchange",fromHash);
+$("hdrDog").innerHTML=DOG;$("tipDog").innerHTML=DOG;
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&location.hostname.endsWith("github.io"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+if(!fromHash())start(store.get("tf-tut")?"daily":"tut");
+}
+</script>
+</body>
+</html>
