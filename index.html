@@ -117,6 +117,12 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .cd{font-size:14px;color:var(--mute)}
 footer{text-align:center;padding:0 16px 20px}
 footer .ver{background:transparent;border:0;color:var(--mute);font-size:13px;text-decoration:underline}
+.slots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.slot{border-radius:10px;background:var(--soft);padding:6px 2px;text-align:center;font-size:13px;display:grid;gap:2px}
+.slot span{font-size:12px;color:var(--mute);min-height:1.2em}
+.slot.ok{background:var(--ok);color:#fff}.slot.ok span{color:#fff}
+.slot.today{outline:2px solid var(--red)}.slot.miss{opacity:.5}
+.spuren{margin:0;padding-left:20px;display:grid;gap:6px}
 .medals{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .medal{display:grid;justify-items:center;text-align:center;width:96px;gap:2px;font-size:13px;font-weight:600;color:var(--mute)}
 .medal svg{width:52px;height:52px}.medal.on{color:var(--ink)}
@@ -141,6 +147,7 @@ footer .ver{background:transparent;border:0;color:var(--mute);font-size:13px;tex
 <main><div class="wrap">
   <section class="card tut" id="tut" hidden></section>
   <section class="card intro" id="intro"></section>
+  <section class="card" id="week" hidden></section>
   <section class="card"><div class="head"><h2>Hinweise</h2><span class="count" id="cnt"></span></div>
     <ol class="clist" id="clues"></ol>
     <div id="hintBox"></div>
@@ -154,7 +161,7 @@ footer .ver{background:transparent;border:0;color:var(--mute);font-size:13px;tex
     <p class="hint" id="chk" aria-live="polite"></p></section>
   <section class="card" id="result" hidden></section>
 </div></main>
-<footer><div class="row" style="justify-content:center;margin-bottom:6px"><button class="primary" id="fb">Feedback geben</button><button id="bdg">Abzeichen</button></div><button id="ver" class="ver">Sagaxa v0.2.3 · Was ist neu?</button></footer>
+<footer><div class="row" style="justify-content:center;margin-bottom:6px"><button class="primary" id="fb">Feedback geben</button><button id="bdg">Abzeichen</button></div><button id="ver" class="ver">Sagaxa v0.2.5 · Was ist neu?</button></footer>
 <div class="dock"><div class="wrap">
   <span class="timer" id="timer">0:00</span>
   <button id="tip" class="tipb"><span class="dogmini" id="tipDog"></span><span id="tipTxt">Krümel</span></button>
@@ -163,9 +170,11 @@ footer .ver{background:transparent;border:0;color:var(--mute);font-size:13px;tex
 <div class="veil" id="veil" hidden><div class="sheet" id="sheet"></div></div>
 <script>
 {
-const VERSION="0.2.3";const MAXTIP=2;
+const VERSION="0.2.5";const MAXTIP=2;
 const BASE="https://willybelate.github.io/Sagaxa/";
 const CHANGELOG=[
+ ["0.2.5",["Wochen-Story: Hinter den Fällen der Woche steckt ein Drahtzieher","Jeder gelöste Tagesfall (Mo–Sa) bringt eine Spur in die Wochenakte, am Sonntag wird er gestellt","Neue Abzeichen: „Drahtzieher gefasst“ und „Lückenlos“"]],
+ ["0.2.4",["Schwierigkeit nach Wochentag: Mo/Di leicht, Mi/Do mittel, Fr knifflig, Sa schwer, So Finale","Tagesfälle ab Donnerstag mit 4 Verdächtigen"]],
  ["0.2.3",["Abzeichen: 9 Auszeichnungen zum Sammeln, z. B. „Ohne Krümel“, „Volltreffer“ oder „Wochen-Spürnase“","Neue Abzeichen erscheinen direkt im Ergebnis, alle unter „Abzeichen“ unten"]],
  ["0.2.2",["Die Figuren spielen jetzt mit: eigene Motive, eigene Geständnisse","Wer nicht verdächtig ist, tritt als Zeuge auf – z. B. „Zofe Zora hat an der Tür gelauscht“"]],
  ["0.2.1",["Feedback-Knopf: Bewertung und Text per WhatsApp an den Entwickler schicken"]],
@@ -212,6 +221,8 @@ const BADGES=[
  {id:"duel",n:"Duellsieger",d:"Gewinne eine Herausforderung eines Freundes.",c:"#e07aa0",t:x=>x.won&&x.rival!==null&&x.secs<x.rival},
  {id:"s3",n:"Drei in Folge",d:"Löse 3 Tagesfälle hintereinander.",c:"#c9a227",t:x=>x.streak>=3},
  {id:"s7",n:"Wochen-Spürnase",d:"Löse 7 Tagesfälle hintereinander.",c:"#b5452a",t:x=>x.streak>=7},
+ {id:"boss",n:"Drahtzieher gefasst",d:"Überführe am Sonntag den Drahtzieher der Woche.",c:"#2a1733",t:x=>x.won&&x.sunday},
+ {id:"all6",n:"Lückenlos",d:"Sammle alle 6 Spuren einer Woche.",c:"#1f7a4d",t:x=>x.week6},
  {id:"ten",n:"Aktenberg",d:"Löse insgesamt 10 Fälle.",c:"#23304a",t:x=>x.solved>=10}];
 const medal=(b,on)=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 2 h6 l-3 14 h-6z M21 2 h6 l3 14 h-6z" fill="${on?"#b3262b":"#999"}" opacity="${on?1:.5}"/><circle cx="20" cy="26" r="12" fill="${on?b.c:"#bbb"}"/><circle cx="20" cy="26" r="8.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><path d="M20 20.5 l1.7 3.5 3.8 .5 -2.8 2.6 .7 3.8 -3.4 -1.8 -3.4 1.8 .7 -3.8 -2.8 -2.6 3.8 -.5z" fill="#fff" opacity="${on?1:.6}"/></svg>`;
 const $=id=>document.getElementById(id);
@@ -262,7 +273,7 @@ const icn=(n,cls)=>ICON[n]?`<span class="ic${cls?" "+cls:""}"><svg viewBox="0 0 
 const av=(s,lg)=>{const p=portrait(s);return `<span class="av${lg?" lg":""}" style="--h:${hueOf(s)}">${p||esc(ini(s))}</span>`};
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
-function generate(seed,n){
+function generate(seed,n,easy){
   const r=mkRng(seed);
   const S=shuffle(SUS,r).slice(0,n),W=shuffle(WEA,r).slice(0,n),P=shuffle(PLA,r).slice(0,n);
   const V=pick(VIC,r);
@@ -282,7 +293,7 @@ function generate(seed,n){
     ind.push({t:yes?pick([`Wer ${W[j][1]} hatte, war ${P[k][1]}.`,`${cap(nom(W[j][1]))} wurde ${P[k][1]} gesehen.`],r)
                    :pick([`Wer ${W[j][1]} hatte, war nicht ${P[k][1]}.`,`${cap(nom(W[j][1]))} war nie ${P[k][1]}.`],r),f});
   }
-  const pool=shuffle(ind,r).concat(shuffle(dir,r));
+  const pool=easy?shuffle([...ind,...dir],r):shuffle(ind,r).concat(shuffle(dir,r));/* leicht: direkte Hinweise gemischt */
   let chosen=[],sols=all;
   for(const c of pool){const ns=sols.filter(([A,B])=>c.f(A,B));if(ns.length<sols.length){chosen.push(c);sols=ns;if(sols.length===1)break}}
   for(const c of shuffle(chosen,r)){const rest=chosen.filter(x=>x!==c);if(all.filter(([A,B])=>rest.every(x=>x.f(A,B))).length===1)chosen=rest}
@@ -306,6 +317,40 @@ const TSTEPS=[
  {c:0,t:"<b>Hinweis 1:</b> Das Opfer lag in der Bibliothek. Wer war dort? Gustav – mit dem Kerzenständer. Tippe unten auf <b>Anklage erheben</b>!",k:{}}
 ];
 
+/* Schwierigkeit nach Wochentag + Wochen-Story */
+const DAYCFG={1:{n:3,e:true,l:"Montag · leicht"},2:{n:3,e:true,l:"Dienstag · leicht"},3:{n:3,e:false,l:"Mittwoch · mittel"},4:{n:4,e:true,l:"Donnerstag · mittel"},5:{n:4,e:true,l:"Freitag · knifflig"},6:{n:4,e:false,l:"Samstag · schwer"},0:{n:4,e:false,l:"Sonntag · Finale"}};
+const pd=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd)};
+const dayCfg=d=>DAYCFG[pd(d).getDay()];
+const monOf=d=>{const t=pd(d);const off=(t.getDay()+6)%7;return dk(new Date(t.getFullYear(),t.getMonth(),t.getDate()-off))};
+const addD=(d,k)=>{const t=pd(d);return dk(new Date(t.getFullYear(),t.getMonth(),t.getDate()+k))};
+const dailyCase=d=>{const c=dayCfg(d);return generate(hash("tagesfall-"+d),c.n,c.e)};
+const ARCS=["Die Schatten von Eichenhain","Das Komplott im Nebel","Die Gesellschaft der Lupe","Das Spiel des Unbekannten","Die Akte Mitternacht","Der Zirkel der Sieben"];
+const SPUR={"Gärtner":"Erde und Rosenblätter","Köchin":"Mehlspuren","Butler":"einen einzelnen weißen Handschuh","Gräfin":"einen funkelnden Edelstein","Doktor":"eine leere Arzneiflasche","Pfarrer":"ein abgegriffenes Gesangbuch","Zofe":"einen Staubwedel","Major":"einen alten Orden","Fräulein":"ein Klatschblatt voller Notizen","Chauffeur":"einen Autoschlüssel","Malerin":"Spritzer lila Farbe","Bankier":"einen Kontoauszug"};
+const weekCache={};
+function weekInfo(d){
+  const mon=monOf(d);
+  if(!weekCache[mon]){const sun=addD(mon,6),G7=dailyCase(sun),M=G7.S[G7.m];
+    const r=mkRng(hash("woche-"+mon));const others=shuffle(SUS.filter(s=>s!==M),r);
+    weekCache[mon]={mon,sun,M,arc:ARCS[hash("arc-"+mon)%ARCS.length],frag:[
+      `Der Drahtzieher plant für Sonntag einen Mord – mit ${dat(G7.W[G7.wp[G7.m]][1])}.`,
+      `Das Motiv: Der Drahtzieher ${G7.mot[G7.m]}.`,
+      `Ein Zeuge beschreibt den Drahtzieher als ${TRAIT[M].split(",")[0]}.`,
+      `Sicher ist: ${others[0]} und ${others[1]} sind es nicht.`,
+      `Am geheimen Treffpunkt fand man ${SPUR[M.split(" ")[0]]}.`,
+      `Ein Brief des Drahtziehers ist mit „${M.split(" ").pop()[0]}.“ unterzeichnet.`]}}
+  return{...weekCache[mon],got:store.get("wk-"+mon)||{}}}
+function renderWeek(){
+  const el=$("week");if(mode!=="daily"){el.hidden=true;return}
+  const w=weekInfo(dayKey),wd=(now.getDay()+6)%7,names=["Mo","Di","Mi","Do","Fr","Sa","So"];
+  const slots=names.map((n,i)=>{const st=w.got[i+1]?"ok":i<wd?"miss":i===wd?"today":"later";return `<div class="slot ${st}"><b>${n}</b><span>${st==="ok"?"✓":st==="miss"?"–":st==="today"?"heute":""}</span></div>`}).join("");
+  const found=w.frag.map((f,i)=>w.got[i+1]?`<li>${deco(f)}</li>`:"").join("");
+  const cnt=[1,2,3,4,5,6].filter(i=>w.got[i]).length;
+  el.hidden=false;
+  el.innerHTML=`<div class="head"><h2>Wochenakte</h2><span class="count">${cnt} von 6 Spuren</span></div>
+    <p style="margin:0 0 10px"><b>${esc(w.arc)}.</b> Hinter den Morden dieser Woche steckt ein Drahtzieher. Jeder gelöste Tagesfall von Montag bis Samstag bringt eine Spur – am Sonntag stellst du ihn.</p>
+    <div class="slots">${slots}</div>
+    ${found?`<ul class="spuren">${found}</ul>`:`<p class="hint">Noch keine Spuren. Löse den heutigen Fall!</p>`}
+    ${wd===6?`<div class="box" style="border-color:var(--red)"><b>Finale!</b> Heute schnappst du den Drahtzieher – er ist einer der Verdächtigen dieses Falls.</div>`:""}`}
 const cellTrue=(g,i,j,A,B)=>g==="sw"?A[i]===j:g==="sp"?B[i]===j:B[A.indexOf(i)]===j;
 function decide(C,n){const out={};for(const g of["sw","sp","wp"])for(let i=0;i<n;i++)for(let j=0;j<n;j++){let any=false,all=true;for(const[A,B]of C){const v=cellTrue(g,i,j,A,B);any=any||v;all=all&&v}if(!any)out[`${g}:${i}:${j}`]=1;else if(all)out[`${g}:${i}:${j}`]=2}return out}
 function planSteps(g){
@@ -335,7 +380,7 @@ const caseNo=Math.max(1,Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),no
 const dateTxt=now.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-let krumel=0,checks=0,newBadges=[];
+let krumel=0,checks=0,newBadges=[],weekWin=false;
 let G,mode,marks,autoK,hist,selS,selW,tries,done,t0,secs,steps,stepAt,tips,tutAt,rival,curSeed,curN,curDay,chalLabel;
 let autoOn=store.get("tf-auto");if(autoOn===null)autoOn=true;$("auto").checked=autoOn;
 const caseNoOf=d=>{const[y,mo,da]=d.split("-").map(Number);return Math.max(1,Math.floor((Date.UTC(y,mo-1,da)-Date.UTC(2026,10,28))/864e5)+1)};
@@ -345,16 +390,18 @@ function start(md,opt={}){
   mode=md;rival=opt.rival??null;chalLabel=opt.label||"";
   Object.entries({tut:"mTut",daily:"mDaily",easy:"mEasy",hard:"mHard"}).forEach(([k,id])=>$(id).classList.toggle("on",k===md));
   if(md==="tut")G=TUT;
-  else{curN=opt.n||(md==="hard"?4:3);curDay=opt.day||(md==="daily"?dayKey:null);
-    curSeed=opt.seed??(md==="daily"?hash("tagesfall-"+dayKey):Math.floor(Math.random()*1e9));G=generate(curSeed,curN)}
-  marks={};autoK=new Set();hist=[];selS=selW=null;tries=[];done=false;t0=Date.now();secs=0;tips=0;stepAt=0;tutAt=0;krumel=0;checks=0;newBadges=[];
+  else{curDay=opt.day||(md==="daily"?dayKey:null);const cfg=curDay?dayCfg(curDay):null;
+    curN=opt.n||(cfg?cfg.n:md==="hard"?4:3);
+    curSeed=opt.seed??(md==="daily"?hash("tagesfall-"+dayKey):Math.floor(Math.random()*1e9));G=generate(curSeed,curN,cfg?cfg.e:md==="easy")}
+  marks={};autoK=new Set();hist=[];selS=selW=null;tries=[];done=false;t0=Date.now();secs=0;tips=0;stepAt=0;tutAt=0;krumel=0;checks=0;newBadges=[];weekWin=false;
   steps=md==="tut"?[]:planSteps(G);
   $("akte").textContent=md==="daily"?`Akte Nr. ${String(caseNo).padStart(3,"0")}`:md==="tut"?"Ausbildungsakte":md==="chal"?"Herausforderung":"Übungsakte";
-  $("sub").textContent=md==="daily"?dateTxt:md==="tut"?"Ein Übungsfall zum Mitmachen":md==="chal"?chalLabel:`${G.n} Verdächtige`;
+  $("sub").textContent=md==="daily"?`${dateTxt} · ${dayCfg(dayKey).l.split(" · ")[1]}`:md==="tut"?"Ein Übungsfall zum Mitmachen":md==="chal"?chalLabel:`${G.n} Verdächtige`;
   $("chk").textContent="";
   $("tip").hidden=md==="tut";$("hintBox").innerHTML="";$("result").hidden=true;
   render();renderTut();
-  const saved=md==="daily"&&store.get("ix-"+dayKey);
+  renderWeek();
+  const saved=md==="daily"&&store.get("d2-"+dayKey);
   if(saved){tries=saved.tries;tips=saved.tips||0;secs=saved.secs;done=true;finish(saved.won,false)}
   updDock();
 }
@@ -438,9 +485,9 @@ function accuseSheet(){
 function accuse(){
   const ok=selS===G.m&&selW===G.wp[G.m];tries.push(ok);
   if(ok||tries.length>=3){done=true;secs=Math.round((Date.now()-t0)/1000);closeSheet();buzz(ok?[30,40,30]:200);
-    if(mode==="daily"){store.set("ix-"+dayKey,{won:ok,tries,secs,tips});bumpStats(ok)}
+    if(mode==="daily"){store.set("d2-"+dayKey,{won:ok,tries,secs,tips});bumpStats(ok);if(ok){const mon=monOf(dayKey),g=store.get("wk-"+mon)||{};g[(now.getDay()+6)%7+1]=1;store.set("wk-"+mon,g);weekWin=true}}
     if(mode==="tut")store.set("tf-tut",true);
-    newBadges=mode==="tut"?[]:award(ok);finish(ok,true)}
+    newBadges=mode==="tut"?[]:award(ok);finish(ok,true);renderWeek()}
   else{accuseSheet();$("msg").insertAdjacentHTML("afterbegin","Falsch! ");const sh=$("sheet");sh.classList.remove("shake");void sh.offsetWidth;sh.classList.add("shake");buzz(120)}
 }
 function bumpStats(won){const s=store.get("ix-stats")||{p:0,w:0,s:0,b:0,l:null};s.p++;if(won){s.w++;s.s=s.l===yKey?s.s+1:1;s.b=Math.max(s.b,s.s);s.l=dayKey}else s.s=0;store.set("ix-stats",s)}
@@ -455,13 +502,14 @@ function finish(won,scroll){
   const dare=link?(won?`Ich hab den ${label} in ${mm}:${ss} gelöst${tips?` (mit ${tips} Tipp${tips>1?"s":""})`:""}. Schaffst du's schneller? 🔍\n${link}`:`Ich hab mir am ${label} die Zähne ausgebissen. Knackst du ihn? 🔍\n${link}`):"";
   const vs=rival!==null&&won?(secs<rival?`<p class="box" style="margin-top:12px"><b>Herausforderung gewonnen!</b> Du warst ${fmt(rival-secs)} schneller.</p>`:secs===rival?`<p class="box" style="margin-top:12px">Exakt gleich schnell – Unentschieden!</p>`:`<p class="box" style="margin-top:12px">Knapp verloren: ${fmt(secs-rival)} langsamer als dein Herausforderer.</p>`):"";
   const conf=G.mot?`<p style="margin:8px 0 0">${deco(`${S[m]} ${won?"gesteht":"gestand Wochen später"}: ${CHAR[S[m]]?CHAR[S[m]].conf:""}`)}</p><p style="margin:4px 0 0">${deco(`Das Motiv: ${S[m].split(" ").pop()} ${G.mot[m]}.`)}</p>`:"";
+  let wk="";if(weekWin){const w=weekInfo(dayKey),i=(now.getDay()+6)%7;wk=i<6?`<div class="box" style="margin-top:12px"><b>Neue Spur für die Wochenakte:</b><p style="margin:4px 0 0">${deco(w.frag[i])}</p></div>`:`<div class="box" style="margin-top:12px;border-color:var(--ok)"><b>Der Drahtzieher ist gefasst!</b> Die Mordserie „${esc(w.arc)}“ ist aufgeklärt. Nächsten Montag beginnt eine neue.</div>`}
   const nb=newBadges.length?`<div class="box" style="margin-top:12px"><b>${newBadges.length>1?"Neue Abzeichen":"Neues Abzeichen"}!</b><div class="medals">${newBadges.map(b=>`<div class="medal on">${medal(b,1)}<span>${esc(b.n)}</span></div>`).join("")}</div></div>`:"";
   const rows=[...Array(n).keys()].map(i=>`<li>${esc(S[i])}: ${esc(W[wp[i]][0])}, ${esc(P[pp[i]][0])}${i===m?" <b>← Täter</b>":""}</li>`).join("");
   const s=store.get("ix-stats");
   const stats=mode==="daily"&&s?`<div class="stats"><div><b>${s.p}</b><span>Gespielt</span></div><div><b>${Math.round(100*s.w/s.p)}%</b><span>Gelöst</span></div><div><b>${s.s}</b><span>Serie</span></div><div><b>${s.b}</b><span>Beste</span></div></div>`:"";
   $("result").hidden=false;
   $("result").innerHTML=`<h2>${won?"Fall gelöst!":"Der Täter ist entkommen."}</h2><p class="ida" style="margin:0 0 8px">${won?(tips?"Ida: »Gute Arbeit – mit ein bisschen Hilfe von Krümel.«":"Ida: »Hervorragend, Kollege! Ganz ohne Krümels Nase.«"):"Ida: »Kopf hoch. Morgen erwischen wir den Nächsten.«"}</p>
-    <p style="margin:0">${deco(`${S[m]} hat ${V} ${P[pp[m]][1]} mit ${dat(W[wp[m]][1])} umgebracht.`)}</p>${conf}${vs}${nb}
+    <p style="margin:0">${deco(`${S[m]} hat ${V} ${P[pp[m]][1]} mit ${dat(W[wp[m]][1])} umgebracht.`)}</p>${conf}${vs}${wk}${nb}
     <ul style="margin:8px 0 0;padding-left:20px">${rows}</ul>${stats}
     <div class="share" id="shareTxt">${esc(share)}</div>
     <div id="dareTxt" hidden>${esc(dare)}</div>
@@ -482,7 +530,8 @@ const ticker=setInterval(tick,1000);
 function award(won){
   const b=store.get("ix-badges")||{got:{},solved:0};if(won)b.solved++;
   const st=store.get("ix-stats");
-  const x={won,tips,tries:tries.length,secs,n:G.n,rival,streak:mode==="daily"&&st?st.s:0,solved:b.solved};
+  const wg=mode==="daily"?store.get("wk-"+monOf(dayKey))||{}:{};
+  const x={won,tips,tries:tries.length,secs,n:G.n,rival,streak:mode==="daily"&&st?st.s:0,solved:b.solved,sunday:mode==="daily"&&now.getDay()===0,week6:[1,2,3,4,5,6].every(i=>wg[i])};
   const fresh=BADGES.filter(d=>!b.got[d.id]&&d.t(x));fresh.forEach(d=>b.got[d.id]=dayKey);store.set("ix-badges",b);return fresh}
 function badgesSheet(){const b=store.get("ix-badges")||{got:{},solved:0};const cnt=Object.keys(b.got).length;
   openSheet(`<h2>Abzeichen</h2><p style="margin:0 0 10px">${cnt} von ${BADGES.length} gesammelt · ${b.solved} Fälle gelöst</p>
@@ -547,7 +596,7 @@ function checkErr(){
 function fromHash(){
   const h=location.hash;let mt;
   if(mt=h.match(/^#tag-(\d{4})(\d{2})(\d{2})(?:-t(\d+))?$/)){const day=`${mt[1]}-${mt[2]}-${mt[3]}`,rv=mt[4]?+mt[4]:null;
-    if(day===dayKey)start("daily",{rival:rv});else start("chal",{day,seed:hash("tagesfall-"+day),n:3,rival:rv,label:`Tagesfall #${caseNoOf(day)}`});return true}
+    if(day===dayKey)start("daily",{rival:rv});else start("chal",{day,seed:hash("tagesfall-"+day),rival:rv,label:`Tagesfall #${caseNoOf(day)}`});return true}
   if(mt=h.match(/^#fall-([34])-(\d+)(?:-t(\d+))?$/)){start("chal",{n:+mt[1],seed:+mt[2],rival:mt[3]?+mt[3]:null,label:"Übungsfall"});return true}
   return false}
 window.addEventListener("hashchange",fromHash);
