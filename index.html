@@ -116,7 +116,12 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .stats b{display:block;font:400 26px/1.1 "Special Elite",monospace}.stats span{font-size:13px;color:var(--mute)}
 .cd{font-size:14px;color:var(--mute)}
 footer{text-align:center;padding:0 16px 20px}
-footer button{background:transparent;border:0;color:var(--mute);font-size:13px;text-decoration:underline}
+footer .ver{background:transparent;border:0;color:var(--mute);font-size:13px;text-decoration:underline}
+.medals{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.medal{display:grid;justify-items:center;text-align:center;width:96px;gap:2px;font-size:13px;font-weight:600;color:var(--mute)}
+.medal svg{width:52px;height:52px}.medal.on{color:var(--ink)}
+.medal small{font-weight:400;font-size:12px;color:var(--mute);line-height:1.25}
+.medals.big{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
 .log h3{font-size:16px;margin:14px 0 4px}.log ul{margin:0;padding-left:20px}
 @media(max-width:600px){.lists{grid-template-columns:1fr 1fr}.cell{width:42px;height:44px}}
 @media(prefers-reduced-motion:no-preference){
@@ -149,7 +154,7 @@ footer button{background:transparent;border:0;color:var(--mute);font-size:13px;t
     <p class="hint" id="chk" aria-live="polite"></p></section>
   <section class="card" id="result" hidden></section>
 </div></main>
-<footer><button id="ver">Sagaxa v0.2.0 · Was ist neu?</button></footer>
+<footer><div class="row" style="justify-content:center;margin-bottom:6px"><button class="primary" id="fb">Feedback geben</button><button id="bdg">Abzeichen</button></div><button id="ver" class="ver">Sagaxa v0.2.3 · Was ist neu?</button></footer>
 <div class="dock"><div class="wrap">
   <span class="timer" id="timer">0:00</span>
   <button id="tip" class="tipb"><span class="dogmini" id="tipDog"></span><span id="tipTxt">Krümel</span></button>
@@ -158,9 +163,12 @@ footer button{background:transparent;border:0;color:var(--mute);font-size:13px;t
 <div class="veil" id="veil" hidden><div class="sheet" id="sheet"></div></div>
 <script>
 {
-const VERSION="0.2.0";const MAXTIP=2;
+const VERSION="0.2.3";const MAXTIP=2;
 const BASE="https://willybelate.github.io/Sagaxa/";
 const CHANGELOG=[
+ ["0.2.3",["Abzeichen: 9 Auszeichnungen zum Sammeln, z. B. „Ohne Krümel“, „Volltreffer“ oder „Wochen-Spürnase“","Neue Abzeichen erscheinen direkt im Ergebnis, alle unter „Abzeichen“ unten"]],
+ ["0.2.2",["Die Figuren spielen jetzt mit: eigene Motive, eigene Geständnisse","Wer nicht verdächtig ist, tritt als Zeuge auf – z. B. „Zofe Zora hat an der Tür gelauscht“"]],
+ ["0.2.1",["Feedback-Knopf: Bewertung und Text per WhatsApp an den Entwickler schicken"]],
  ["0.2.0",["Eigene Adresse: willybelate.github.io/Sagaxa","Als App auf dem Startbildschirm installierbar","Funktioniert nach dem ersten Öffnen auch offline","Herausforderungs-Links funktionieren für alle ohne Freigabe"]],
  ["0.1.4",["Neuer Name: Sagaxa – von lateinisch sagax, „scharfsinnig“, früher auch für Spürhunde mit feiner Nase (der Name Indizia ist als EU-Marke vergeben)"]],
  ["0.1.3",["Gezeichnete Symbole für alle Waffen und Orte – in Liste, Gitter und Anklage"]],
@@ -182,7 +190,32 @@ const VIC=["Baron von Birkenfeld","Tante Hildegard","Fabrikant Hollmann","Profes
 const MOT=["wurde vom Opfer erpresst","hatte hohe Spielschulden beim Opfer","sollte am nächsten Tag entlassen werden","wurde im Testament übergangen","hätte das ganze Vermögen geerbt","fürchtete, dass ein altes Geheimnis auffliegt","war seit Jahren mit dem Opfer verfeindet","wollte eine heimliche Affäre vertuschen"];
 const OCC=["Beim Herbstball auf Schloss Eichenhain","In der Silvesternacht in der Villa Morgenrot","Beim Geburtstagsdinner im Landhaus Lindenhof","Während eines Sturms im Hotel Seeblick","Bei der Testamentseröffnung auf Gut Falkenstein"];
 const WIT=["Spurensicherung:","Der Hausmeister erinnert sich:","Laut Gästebuch:","Eine Nachbarin schwört:","Aus dem Polizeiprotokoll:","Der Postbote berichtet:","Die Haushälterin sagt aus:"];
+const CHAR={
+"Gärtner Gustav":{mot:["sollte nach 30 Jahren entlassen werden","wurde vom Opfer beim Rosenwettbewerb betrogen"],wit:"Gärtner Gustav hat vom Beet aus gesehen:",conf:"»Meine Rosen! Dreißig Jahre Arbeit – einfach zertrampelt!«"},
+"Köchin Klara":{mot:["wusste zu viel über die Geschäfte des Opfers","bekam seit Monaten keinen Lohn"],wit:"Köchin Klara weiß aus dem Küchenklatsch:",conf:"»Wer meine Suppe beleidigt, beleidigt mich.«"},
+"Butler Bernd":{mot:["wurde im Testament übergangen","hütete ein dunkles Familiengeheimnis"],wit:"Butler Bernd bemerkt trocken:",conf:"»Ich habe dreißig Jahre geschwiegen. Heute nicht mehr.«"},
+"Gräfin Greta":{mot:["wollte vertuschen, dass ihre Juwelen gefälscht sind","hätte das Familienvermögen geerbt"],wit:"Gräfin Greta bemerkt spitz:",conf:"»Niemand nennt meine Juwelen Glas!«"},
+"Doktor Dietrich":{mot:["hatte einen Behandlungsfehler zu verbergen","schuldete dem Opfer viel Geld"],wit:"Doktor Dietrich erinnert sich, ausnahmsweise pünktlich:",conf:"»Ich hätte mich nur einmal verspäten müssen …«"},
+"Pfarrer Paul":{mot:["hatte das Kollektengeld verspielt","wurde vom Opfer erpresst"],wit:"Pfarrer Paul hat – mit Brille – gesehen:",conf:"»Vergib mir. Wo ist nur meine Brille … ach ja. Ich war's.«"},
+"Zofe Zora":{mot:["wurde beim Lauschen erwischt","sollte fristlos gekündigt werden"],wit:"Zofe Zora hat an der Tür gelauscht:",conf:"»Ich habe zu viel gehört. Ich wäre nie wieder freigekommen.«"},
+"Major Mertens":{mot:["hatte seine Heldengeschichten erfunden","war seit Jahren mit dem Opfer verfeindet"],wit:"Major Mertens meldet zackig:",conf:"»Eine Frage der Ehre, verstehen Sie?«"},
+"Fräulein Frieda":{mot:["wollte endlich an ihr Erbe","fürchtete einen Skandal in der Zeitung"],wit:"Fräulein Frieda tuschelt begeistert:",conf:"»Es war so schrecklich langweilig hier. Bis jetzt.«"},
+"Chauffeur Carlo":{mot:["hatte heimlich das Auto des Opfers zu Schrott gefahren","wollte eine heimliche Affäre vertuschen"],wit:"Chauffeur Carlo hat vom Wagen aus gesehen:",conf:"»Ich bin eben immer zu schnell. Auch dabei.«"},
+"Malerin Mia":{mot:["wurde vom Opfer als Fälscherin bloßgestellt","sollte ihr Atelier verlieren"],wit:"Malerin Mia hat beim Skizzieren bemerkt:",conf:"»Mein Lila ›Aubergine‹ zu nennen – unverzeihlich.«"},
+"Bankier Bodo":{mot:["hatte Gelder veruntreut","wollte die Schulden des Opfers eintreiben"],wit:"Bankier Bodo hat es doppelt nachgezählt:",conf:"»Die Bilanz musste stimmen.«"}};
+const BADGES=[
+ {id:"first",n:"Erster Fall",d:"Löse deinen ersten Fall.",c:"#3d7fc4",t:x=>x.won},
+ {id:"clean",n:"Ohne Krümel",d:"Löse einen Fall ganz ohne Tipps.",c:"#3fae5a",t:x=>x.won&&x.tips===0},
+ {id:"bull",n:"Volltreffer",d:"Erwische den Täter im ersten Versuch.",c:"#d1342f",t:x=>x.won&&x.tries===1},
+ {id:"quick",n:"Blitzmerker",d:"Löse einen Fall in unter 2 Minuten.",c:"#f39c12",t:x=>x.won&&x.secs<120},
+ {id:"master",n:"Meisterdetektiv",d:"Löse einen schweren Fall (4 Verdächtige) ohne Tipps.",c:"#7b3fa0",t:x=>x.won&&x.n===4&&x.tips===0},
+ {id:"duel",n:"Duellsieger",d:"Gewinne eine Herausforderung eines Freundes.",c:"#e07aa0",t:x=>x.won&&x.rival!==null&&x.secs<x.rival},
+ {id:"s3",n:"Drei in Folge",d:"Löse 3 Tagesfälle hintereinander.",c:"#c9a227",t:x=>x.streak>=3},
+ {id:"s7",n:"Wochen-Spürnase",d:"Löse 7 Tagesfälle hintereinander.",c:"#b5452a",t:x=>x.streak>=7},
+ {id:"ten",n:"Aktenberg",d:"Löse insgesamt 10 Fälle.",c:"#23304a",t:x=>x.solved>=10}];
+const medal=(b,on)=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 2 h6 l-3 14 h-6z M21 2 h6 l3 14 h-6z" fill="${on?"#b3262b":"#999"}" opacity="${on?1:.5}"/><circle cx="20" cy="26" r="12" fill="${on?b.c:"#bbb"}"/><circle cx="20" cy="26" r="8.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><path d="M20 20.5 l1.7 3.5 3.8 .5 -2.8 2.6 .7 3.8 -3.4 -1.8 -3.4 1.8 .7 -3.8 -2.8 -2.6 3.8 -.5z" fill="#fff" opacity="${on?1:.6}"/></svg>`;
 const $=id=>document.getElementById(id);
+const nom=a=>a.replace(/^den /,"der ");
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mkRng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -246,8 +279,8 @@ function generate(seed,n){
   for(let j=0;j<n;j++)for(let k=0;k<n;k++){
     const h=wp.indexOf(j),yes=pp[h]===k;
     const f=(A,B)=>(B[A.indexOf(j)]===k)===yes;
-    ind.push({t:yes?pick([`Wer ${W[j][1]} hatte, war ${P[k][1]}.`,`${cap(W[j][1])} wurde ${P[k][1]} gesehen.`],r)
-                   :pick([`Wer ${W[j][1]} hatte, war nicht ${P[k][1]}.`,`${cap(W[j][1])} war nie ${P[k][1]}.`],r),f});
+    ind.push({t:yes?pick([`Wer ${W[j][1]} hatte, war ${P[k][1]}.`,`${cap(nom(W[j][1]))} wurde ${P[k][1]} gesehen.`],r)
+                   :pick([`Wer ${W[j][1]} hatte, war nicht ${P[k][1]}.`,`${cap(nom(W[j][1]))} war nie ${P[k][1]}.`],r),f});
   }
   const pool=shuffle(ind,r).concat(shuffle(dir,r));
   let chosen=[],sols=all;
@@ -255,8 +288,10 @@ function generate(seed,n){
   for(const c of shuffle(chosen,r)){const rest=chosen.filter(x=>x!==c);if(all.filter(([A,B])=>rest.every(x=>x.f(A,B))).length===1)chosen=rest}
   const objs=shuffle(chosen,r);
   const r2=mkRng(seed^0x5bd1e995);/* eigener Zufall für die Geschichte – Logik bleibt unverändert */
-  const mot=shuffle(MOT,r2).slice(0,n),occ=pick(OCC,r2);
-  return{S,W,P,V,wp,pp,m,n,mot,occ,clues:[`Polizeibericht: ${V} wurde tot ${P[pp[m]][1]} aufgefunden.`,...objs.map(c=>`${pick(WIT,r2)} ${c.t}`)],preds:[null,...objs.map(c=>c.f)]};
+  const mot=S.map(s=>CHAR[s]?pick(CHAR[s].mot,r2):pick(MOT,r2)),occ=pick(OCC,r2);
+  const others=shuffle(SUS.filter(s=>!S.includes(s)),r2).slice(0,3);/* Figuren, die nicht verdächtig sind, treten als Zeugen auf */
+  const wpool=[...WIT,...others.map(s=>CHAR[s].wit),...others.map(s=>CHAR[s].wit)];
+  return{S,W,P,V,wp,pp,m,n,mot,occ,witnesses:others,clues:[`Polizeibericht: ${V} wurde tot ${P[pp[m]][1]} aufgefunden.`,...objs.map(c=>`${pick(wpool,r2)} ${c.t}`)],preds:[null,...objs.map(c=>c.f)]};
 }
 
 const TUT={S:["Gärtner Gustav","Köchin Klara","Butler Bernd"],W:[WEA[0],WEA[1],WEA[2]],P:[PLA[0],PLA[1],PLA[2]],V:"Baron von Birkenfeld",
@@ -288,7 +323,7 @@ function planSteps(g){
 function fact(k,v){const[g,a,b]=k.split(":");const i=+a,j=+b,{S,W,P}=G;
   if(g==="sw")return v===2?`${S[i]} hatte ${W[j][1]}.`:`${S[i]} hatte nicht ${W[j][1]}.`;
   if(g==="sp")return v===2?`${S[i]} war ${P[j][1]}.`:`${S[i]} war nicht ${P[j][1]}.`;
-  return v===2?`${cap(W[i][1])} war ${P[j][1]}.`:`${cap(W[i][1])} war nicht ${P[j][1]}.`}
+  return v===2?`${cap(nom(W[i][1]))} war ${P[j][1]}.`:`${cap(nom(W[i][1]))} war nicht ${P[j][1]}.`}
 function deco(t){let h=esc(t);const{S,W,P}=G;
   S.forEach(s=>{h=h.split(esc(s)).join(`<span class="who" style="--h:${hueOf(s)}">${esc(s)}</span>`)});
   [...W.map(w=>w[0]),...P.map(p=>p[0])].forEach(w=>{h=h.replace(new RegExp(`(?<![A-Za-zÄÖÜäöüß])${w}(?![a-zäöüß])`,"g"),`<b>${w}</b>`)});
@@ -300,7 +335,7 @@ const caseNo=Math.max(1,Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),no
 const dateTxt=now.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-let krumel=0,checks=0;
+let krumel=0,checks=0,newBadges=[];
 let G,mode,marks,autoK,hist,selS,selW,tries,done,t0,secs,steps,stepAt,tips,tutAt,rival,curSeed,curN,curDay,chalLabel;
 let autoOn=store.get("tf-auto");if(autoOn===null)autoOn=true;$("auto").checked=autoOn;
 const caseNoOf=d=>{const[y,mo,da]=d.split("-").map(Number);return Math.max(1,Math.floor((Date.UTC(y,mo-1,da)-Date.UTC(2026,10,28))/864e5)+1)};
@@ -312,7 +347,7 @@ function start(md,opt={}){
   if(md==="tut")G=TUT;
   else{curN=opt.n||(md==="hard"?4:3);curDay=opt.day||(md==="daily"?dayKey:null);
     curSeed=opt.seed??(md==="daily"?hash("tagesfall-"+dayKey):Math.floor(Math.random()*1e9));G=generate(curSeed,curN)}
-  marks={};autoK=new Set();hist=[];selS=selW=null;tries=[];done=false;t0=Date.now();secs=0;tips=0;stepAt=0;tutAt=0;krumel=0;checks=0;
+  marks={};autoK=new Set();hist=[];selS=selW=null;tries=[];done=false;t0=Date.now();secs=0;tips=0;stepAt=0;tutAt=0;krumel=0;checks=0;newBadges=[];
   steps=md==="tut"?[]:planSteps(G);
   $("akte").textContent=md==="daily"?`Akte Nr. ${String(caseNo).padStart(3,"0")}`:md==="tut"?"Ausbildungsakte":md==="chal"?"Herausforderung":"Übungsakte";
   $("sub").textContent=md==="daily"?dateTxt:md==="tut"?"Ein Übungsfall zum Mitmachen":md==="chal"?chalLabel:`${G.n} Verdächtige`;
@@ -333,6 +368,7 @@ function render(){
   $("intro").innerHTML=`<span class="stamp anim" id="stamp">Ungelöst</span><h2>Mord!</h2>${chal}
     <p>${story}</p><p class="ida">Inspektorin Ida zückt ihren Notizblock: »Jeder hier hatte genau eine Waffe und war an genau einem Ort. Finden wir heraus, wer es war – und womit.«</p>
     ${G.mot?`<h3 style="font-size:13px;color:var(--mute);margin:14px 0 6px;font-weight:600">Verdächtige und ihre Motive</h3><ul style="list-style:none;margin:0;padding:0;display:grid;gap:6px">${S.map((s,i)=>`<li style="display:flex;gap:12px;align-items:center">${av(s,1)}<span><b>${esc(s)}</b> <span class="trait">– ${esc(TRAIT[s]||"")}</span><br>Motiv: ${esc(s.split(" ").pop())} ${esc(G.mot[i])}.</span></li>`).join("")}</ul>`:""}
+    ${G.witnesses?`<p class="hint" style="margin-top:10px">Als Zeugen im Haus: ${G.witnesses.map(w=>esc(w)).join(", ")}.</p>`:""}
     <div class="lists">${G.mot?"":`<div><h3>Verdächtige</h3><ul>${S.map(s=>`<li>${av(s)}${esc(s)}</li>`).join("")}</ul></div>`}
     <div><h3>Waffen</h3><ul>${W.map(w=>`<li>${icn(w[0])}${esc(w[0])}</li>`).join("")}</ul></div>
     <div><h3>Orte</h3><ul>${P.map(p=>`<li>${icn(p[0])}${esc(p[0])}</li>`).join("")}</ul></div></div>`;
@@ -404,7 +440,7 @@ function accuse(){
   if(ok||tries.length>=3){done=true;secs=Math.round((Date.now()-t0)/1000);closeSheet();buzz(ok?[30,40,30]:200);
     if(mode==="daily"){store.set("ix-"+dayKey,{won:ok,tries,secs,tips});bumpStats(ok)}
     if(mode==="tut")store.set("tf-tut",true);
-    finish(ok,true)}
+    newBadges=mode==="tut"?[]:award(ok);finish(ok,true)}
   else{accuseSheet();$("msg").insertAdjacentHTML("afterbegin","Falsch! ");const sh=$("sheet");sh.classList.remove("shake");void sh.offsetWidth;sh.classList.add("shake");buzz(120)}
 }
 function bumpStats(won){const s=store.get("ix-stats")||{p:0,w:0,s:0,b:0,l:null};s.p++;if(won){s.w++;s.s=s.l===yKey?s.s+1:1;s.b=Math.max(s.b,s.s);s.l=dayKey}else s.s=0;store.set("ix-stats",s)}
@@ -418,13 +454,14 @@ function finish(won,scroll){
   const share=`🔍 Sagaxa · ${label}\n${tries.map(t=>t?"🟩":"🟥").join("")} ${won?"gelöst":"ungelöst"} · ⏱ ${mm}:${ss} · 💡 ${tips}${link?`\n${link}`:""}`;
   const dare=link?(won?`Ich hab den ${label} in ${mm}:${ss} gelöst${tips?` (mit ${tips} Tipp${tips>1?"s":""})`:""}. Schaffst du's schneller? 🔍\n${link}`:`Ich hab mir am ${label} die Zähne ausgebissen. Knackst du ihn? 🔍\n${link}`):"";
   const vs=rival!==null&&won?(secs<rival?`<p class="box" style="margin-top:12px"><b>Herausforderung gewonnen!</b> Du warst ${fmt(rival-secs)} schneller.</p>`:secs===rival?`<p class="box" style="margin-top:12px">Exakt gleich schnell – Unentschieden!</p>`:`<p class="box" style="margin-top:12px">Knapp verloren: ${fmt(secs-rival)} langsamer als dein Herausforderer.</p>`):"";
-  const conf=G.mot?`<p style="margin:8px 0 0">${deco(`${S[m]} ${won?"gesteht":"gestand Wochen später"}. Das Motiv: ${S[m]} ${G.mot[m]}.`)}</p>`:"";
+  const conf=G.mot?`<p style="margin:8px 0 0">${deco(`${S[m]} ${won?"gesteht":"gestand Wochen später"}: ${CHAR[S[m]]?CHAR[S[m]].conf:""}`)}</p><p style="margin:4px 0 0">${deco(`Das Motiv: ${S[m].split(" ").pop()} ${G.mot[m]}.`)}</p>`:"";
+  const nb=newBadges.length?`<div class="box" style="margin-top:12px"><b>${newBadges.length>1?"Neue Abzeichen":"Neues Abzeichen"}!</b><div class="medals">${newBadges.map(b=>`<div class="medal on">${medal(b,1)}<span>${esc(b.n)}</span></div>`).join("")}</div></div>`:"";
   const rows=[...Array(n).keys()].map(i=>`<li>${esc(S[i])}: ${esc(W[wp[i]][0])}, ${esc(P[pp[i]][0])}${i===m?" <b>← Täter</b>":""}</li>`).join("");
   const s=store.get("ix-stats");
   const stats=mode==="daily"&&s?`<div class="stats"><div><b>${s.p}</b><span>Gespielt</span></div><div><b>${Math.round(100*s.w/s.p)}%</b><span>Gelöst</span></div><div><b>${s.s}</b><span>Serie</span></div><div><b>${s.b}</b><span>Beste</span></div></div>`:"";
   $("result").hidden=false;
   $("result").innerHTML=`<h2>${won?"Fall gelöst!":"Der Täter ist entkommen."}</h2><p class="ida" style="margin:0 0 8px">${won?(tips?"Ida: »Gute Arbeit – mit ein bisschen Hilfe von Krümel.«":"Ida: »Hervorragend, Kollege! Ganz ohne Krümels Nase.«"):"Ida: »Kopf hoch. Morgen erwischen wir den Nächsten.«"}</p>
-    <p style="margin:0">${deco(`${S[m]} hat ${V} ${P[pp[m]][1]} mit ${dat(W[wp[m]][1])} umgebracht.`)}</p>${conf}${vs}
+    <p style="margin:0">${deco(`${S[m]} hat ${V} ${P[pp[m]][1]} mit ${dat(W[wp[m]][1])} umgebracht.`)}</p>${conf}${vs}${nb}
     <ul style="margin:8px 0 0;padding-left:20px">${rows}</ul>${stats}
     <div class="share" id="shareTxt">${esc(share)}</div>
     <div id="dareTxt" hidden>${esc(dare)}</div>
@@ -442,6 +479,25 @@ function tick(){
     cd.textContent=`Nächster Fall in ${h}:${String(mi).padStart(2,"0")}:${String(se).padStart(2,"0")}`}}
 const ticker=setInterval(tick,1000);
 
+function award(won){
+  const b=store.get("ix-badges")||{got:{},solved:0};if(won)b.solved++;
+  const st=store.get("ix-stats");
+  const x={won,tips,tries:tries.length,secs,n:G.n,rival,streak:mode==="daily"&&st?st.s:0,solved:b.solved};
+  const fresh=BADGES.filter(d=>!b.got[d.id]&&d.t(x));fresh.forEach(d=>b.got[d.id]=dayKey);store.set("ix-badges",b);return fresh}
+function badgesSheet(){const b=store.get("ix-badges")||{got:{},solved:0};const cnt=Object.keys(b.got).length;
+  openSheet(`<h2>Abzeichen</h2><p style="margin:0 0 10px">${cnt} von ${BADGES.length} gesammelt · ${b.solved} Fälle gelöst</p>
+  <div class="medals big">${BADGES.map(d=>`<div class="medal${b.got[d.id]?" on":""}">${medal(d,!!b.got[d.id])}<span>${esc(d.n)}</span><small>${esc(d.d)}</small></div>`).join("")}</div>
+  <div class="row" style="margin-top:14px"><button id="close">Schließen</button></div>`)}
+const FB_MAIL="";/* hier später eine E-Mail-Adresse eintragen, dann erscheint zusätzlich „Per E-Mail senden“ */
+let fbRate=null;
+function fbText(){const t=$("fbTxt")?.value.trim()||"";const lbl=mode==="daily"?`Tagesfall #${caseNo}`:mode==="tut"?"Einführung":mode==="chal"?chalLabel:"Übungsfall";
+  return `Sagaxa-Feedback (v${VERSION})\nBewertung: ${fbRate||"–"}\n${t||"(kein Text)"}\n—\nFall: ${lbl}${done?` · ${tries.at(-1)?"gelöst":"ungelöst"} in ${fmt(secs)} · Tipps: ${tips}`:" · noch nicht fertig"}\nGerät: ${navigator.userAgent.match(/iPhone|iPad|Android|Windows|Mac/)?.[0]||"unbekannt"}`}
+function fbSheet(){openSheet(`<h2>Feedback an den Entwickler</h2><p style="margin:0 0 10px">Wie gefällt dir Sagaxa bisher?</p>
+  <div class="chips">${["Super","Gut","Geht so","Nicht meins"].map(r=>`<button data-r="${r}" class="${fbRate===r?"sel":""}">${r}</button>`).join("")}</div>
+  <label for="fbTxt" style="font-weight:600">Was sollen wir besser machen? Was hat dich gestört?</label>
+  <textarea id="fbTxt" rows="4" style="width:100%;margin:6px 0 12px;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink)" placeholder="z. B. Fall war zu schwer, Knopf schwer zu finden …"></textarea>
+  <div class="row"><button class="go" id="fbWa">Per WhatsApp senden</button>${FB_MAIL?`<button class="primary" id="fbMail">Per E-Mail</button>`:""}<button id="fbCopy">Kopieren</button><button id="close">Schließen</button></div>
+  <p class="hint" id="fbMsg">Fall, Version und Gerät werden automatisch mitgeschickt – sonst nichts.</p>`)}
 function changelog(){openSheet(`<h2>Was ist neu?</h2><div class="log">${CHANGELOG.map(([v,l])=>`<h3>v${v}${v===VERSION?" (aktuell)":""}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`).join("")}</div><div class="row" style="margin-top:14px"><button id="close">Schließen</button></div>`)}
 
 $("auto").addEventListener("change",e=>{autoOn=e.target.checked;store.set("tf-auto",autoOn)});
@@ -450,6 +506,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("button,li");if(!b)return;
   if(b.matches(".clist li")){b.classList.toggle("used");b.classList.remove("focus");updCount();buzz(6);return}
   if(b.classList.contains("cell")){tapCell(b.dataset.k);return}
+  if(b.dataset.r!==undefined){const t=$("fbTxt").value;fbRate=b.dataset.r;fbSheet();$("fbTxt").value=t;return}
   if(b.dataset.s!==undefined){selS=+b.dataset.s;accuseSheet();return}
   if(b.dataset.w!==undefined){selW=+b.dataset.w;accuseSheet();return}
   switch(b.id){
@@ -467,6 +524,11 @@ document.addEventListener("click",e=>{
     case"ver":changelog();return;
     case"dare":navigator.clipboard.writeText($("dareTxt").textContent).then(()=>$("copyMsg").textContent="Herausforderung kopiert – schick sie per WhatsApp an deine Freunde.",()=>$("copyMsg").textContent="Kopieren nicht erlaubt.");return;
     case"check":checkErr();return;
+    case"fb":fbRate=null;fbSheet();return;
+    case"bdg":badgesSheet();return;
+    case"fbCopy":navigator.clipboard.writeText(fbText()).then(()=>$("fbMsg").textContent="Kopiert – schick es dem Entwickler.",()=>$("fbMsg").textContent="Kopieren nicht erlaubt.");return;
+    case"fbWa":{const a=document.createElement("a");a.href="https://wa.me/?text="+encodeURIComponent(fbText());a.target="_blank";a.rel="noopener";a.click();return}
+    case"fbMail":location.href=`mailto:${FB_MAIL}?subject=${encodeURIComponent("Sagaxa-Feedback")}&body=${encodeURIComponent(fbText())}`;return;
   }
   const md={mTut:"tut",mDaily:"daily",mEasy:"easy",mHard:"hard"}[b.id];if(md)start(md);
 });
